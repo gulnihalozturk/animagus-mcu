@@ -1,0 +1,14 @@
+Footprint on stm32h553 (-O2 -fno-schedule-insns, AES-128), bytes, baseline subtracted (baseline: flash 4040, static RAM 4304)
+  mode                                   flash  tables    ctx  stack    RAM    setup  est.cyc   stack: setup/enc/dec
+  AES-XTS                                 2724    2312    584    320   3216     4698     7177   320/148/148
+  HCTR2, POLYVAL ct32                     6636    2312    596    472   3380     7249    10311   400/472/472
+  Animagus (HMAC-SHA3-256)                9460    2312   1584   1812   5708   187254   243922   1812/1300/1300
+  Animagus (HMAC-SHA-256)                 6908    2312   1240   1212   4764    49842    65303   1212/956/956
+  AES-XTS, H5 AES                         1300       8    132    124    264      364      598   64/124/124
+  HCTR2 ct32, H5 AES                      5256       8    300    472    780     2496     3389   360/472/472
+  HCTR2 table4, H5 AES                    2812       8    412    292    712     3109     4265   164/292/292
+  HCTR2 table8, H5 AES                    3308       8   4252    292   4552     9263    14084   168/292/292
+  Animagus-SHA3 (core Keccak sw), H5      9396       8    680   1476   2164    35270    47994   1476/1324/1324
+  Animagus-SHA256, H5 AES+HASH            4500       8    340    476    824     7675    11121   476/380/380
+  Animagus-SHA3 B8 (measurement), H5      4508       8    680    856   1544    10812    16204   856/388/388
+wrote results/stm32h553/footprint.csv

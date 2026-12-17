@@ -1,0 +1,1 @@
+STM32H553 peripheral models: all 7269 checks passed

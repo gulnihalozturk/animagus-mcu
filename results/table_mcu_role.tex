@@ -1,0 +1,19 @@
+\begin{table}[!hbt]
+\caption{Cost of the two-bit role codes: Animagus with HMAC-SHA3-256 in the specified encoding divided by the B8 variant, whose role codes are padded to one byte (encryption, AES-128, estimated as in Table~\ref{tab:mcu-speed}). On the STM32H553 the B8 hash inputs are whole bytes and run on the SHA-3 hardware, while the specified ones do not and run in software; in the other rows both run in software.}
+\label{tab:mcu-role}
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\hline
+ & \multicolumn{6}{c}{Message length (bytes)} \\
+Configuration & 32 & 64 & 256 & 512 & 1024 & 4096 \\
+\hline\hline
+STM32H553, peripherals               & 14.39 & 11.89 & 10.51 & 11.08 & 11.51 & 11.64 \\
+STM32H553, peripherals, AES-256      & 12.48 & 10.41 & 9.45 & 10.10 & 10.61 & 10.84 \\
+STM32H553, software only             & 1.01 & 1.01 & 1.01 & 1.00 & 1.00 & 1.00 \\
+nRF52840, CryptoCell AES             & 1.01 & 1.01 & 1.01 & 1.00 & 1.00 & 1.00 \\
+\hline
+\end{tabular}
+\end{table}

@@ -1,0 +1,82 @@
+% Entries cited by appendix_mcu.tex that may not be in the paper's bibliography.
+% The appendix also cites HCTR2, which the paper already defines. If the paper
+% defines any of these under another key, use that key in appendix_mcu.in.tex.
+
+@manual{stm32h5rm,
+  author       = {{STMicroelectronics}},
+  title        = {{RM0481}: {STM32H52x}, {STM32H53x}, {STM32H56x} and {STM32H57x}
+                  {Arm}-based 32-bit {MCUs}, Reference manual},
+  edition      = {Rev.~6},
+  year         = {2026},
+  month        = nov
+}
+
+@manual{stm32h553ds,
+  author       = {{STMicroelectronics}},
+  title        = {{DS15167}: {STM32H553xx} datasheet},
+  note         = {Accessed December 2026}
+}
+
+@manual{stm32h5errata,
+  author       = {{STMicroelectronics}},
+  title        = {{ES0683}: {STM32H553xx} device errata},
+  edition      = {Rev.~1},
+  note         = {Accessed December 2026}
+}
+
+@manual{nrf52840ps,
+  author       = {{Nordic Semiconductor}},
+  title        = {{nRF52840} Product Specification},
+  note         = {Accessed December 2026}
+}
+
+@manual{armCortexM4TRM,
+  author       = {{Arm Limited}},
+  title        = {{Arm} {Cortex-M4} Processor Technical Reference Manual},
+  note         = {Revision r0p1, DDI 0439B},
+  year         = {2010}
+}
+
+@misc{RFC8452,
+  author       = {Shay Gueron and Adam Langley and Yehuda Lindell},
+  title        = {{AES-GCM-SIV}: Nonce Misuse-Resistant Authenticated Encryption},
+  howpublished = {RFC 8452},
+  year         = {2019},
+  doi          = {10.17487/RFC8452}
+}
+
+@inproceedings{ShoupGCM,
+  author       = {Victor Shoup},
+  title        = {On Fast and Provably Secure Message Authentication Based on
+                  Universal Hashing},
+  booktitle    = {Advances in Cryptology -- {CRYPTO} '96},
+  series       = {Lecture Notes in Computer Science},
+  volume       = {1109},
+  pages        = {313--328},
+  publisher    = {Springer},
+  year         = {1996},
+  doi          = {10.1007/3-540-68697-5_24}
+}
+
+@inproceedings{Unicorn,
+  author       = {Nguyen Anh Quynh and Dang Hoang Vu},
+  title        = {Unicorn: Next Generation {CPU} Emulator Framework},
+  booktitle    = {Black Hat USA},
+  year         = {2015}
+}
+
+@misc{wolfSSLCC310,
+  author       = {{wolfSSL Inc.}},
+  title        = {{wolfSSL} with {Arm} {TrustZone} {CryptoCell-310}: benchmark on the
+                  {nRF52840} development board},
+  howpublished = {\url{https://github.com/wolfSSL/wolfssl/blob/master/IDE/CRYPTOCELL/README.md}},
+  note         = {Accessed October 2026}
+}
+
+@misc{TFM-cc3xx,
+  author       = {{Trusted Firmware-M contributors}},
+  title        = {{Trusted Firmware-M} v2.0.0: {CryptoCell-312} runtime and cc3xx
+                  low-level driver},
+  howpublished = {\url{https://github.com/TrustedFirmware-M/trusted-firmware-m}},
+  note         = {Accessed October 2026}
+}

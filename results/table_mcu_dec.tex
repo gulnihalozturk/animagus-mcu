@@ -1,0 +1,49 @@
+\begin{table}[!hbt]
+\caption{Decryption cost on the STM32H553 (Arm Cortex-M33, 250~MHz) and the nRF52840 (Arm Cortex-M4F, 64~MHz) with a 16-byte tweak, in estimated cycles per byte: the CPU cycles of the executed instructions under the Cortex-M4 timing model ($P = 2$), plus the instruction-cache stalls (STM32H553) and the latency of each hardware operation (central profiles of Table~\ref{tab:mcu-latency}).}
+\label{tab:mcu-dec}
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\hline
+ & \multicolumn{6}{c}{Message length (bytes)} \\
+Mode & 32 & 64 & 256 & 512 & 1024 & 4096 \\
+\hline\hline
+\multicolumn{7}{l}{\emph{STM32H553, AES-128: AES and HASH peripherals}} \\
+AES-XTS$^\dagger$                                & 43.2 & 30.2 & 20.4 & 18.8 & 18.0 & 17.4 \\
+HCTR2, constant-time POLYVAL                     & 140 & 129 & 120 & 119 & 118 & 118 \\
+HCTR2, 4-bit POLYVAL tables                      & 162 & 157 & 152 & 152 & 151 & 151 \\
+HCTR2, 8-bit POLYVAL tables                      & 101 & 85.1 & 73.4 & 71.4 & 70.4 & 69.7 \\
+Animagus (HMAC-SHA-256)                          & 169 & 99.7 & 40.9 & 31.1 & 26.2 & 22.5 \\
+Animagus (HMAC-SHA3-256)                         & 2059 & 1044 & 386 & 314 & 279 & 245 \\
+Animagus (HMAC-SHA3-256), B8$^\ast$              & 154 & 92.4 & 37.9 & 28.9 & 24.5 & 21.1 \\
+\hline
+\multicolumn{7}{l}{\emph{STM32H553, AES-256: AES and HASH peripherals}} \\
+AES-XTS$^\dagger$                                & 50.6 & 34.7 & 22.8 & 20.8 & 19.8 & 19.1 \\
+HCTR2, constant-time POLYVAL                     & 146 & 133 & 122 & 121 & 120 & 119 \\
+HCTR2, 8-bit POLYVAL tables                      & 107 & 89.2 & 75.5 & 73.2 & 72.1 & 71.2 \\
+Animagus (HMAC-SHA-256)                          & 195 & 115 & 45.7 & 34.3 & 28.5 & 24.2 \\
+Animagus (HMAC-SHA3-256)                         & 2077 & 1055 & 390 & 317 & 281 & 246 \\
+Animagus (HMAC-SHA3-256), B8$^\ast$              & 180 & 107 & 42.7 & 32.1 & 26.8 & 22.8 \\
+\hline
+\multicolumn{7}{l}{\emph{nRF52840, AES-128: AES and SHA-256 on the CryptoCell-310}} \\
+AES-XTS$^\dagger$                                & 172 & 91.3 & 30.9 & 21.3 & 16.6 & 13.0 \\
+HCTR2, constant-time POLYVAL                     & 198 & 156 & 124 & 119 & 117 & 115 \\
+HCTR2, 4-bit POLYVAL tables                      & 221 & 185 & 157 & 153 & 151 & 150 \\
+HCTR2, 8-bit POLYVAL tables                      & 160 & 113 & 78.1 & 72.8 & 70.1 & 68.1 \\
+Animagus (HMAC-SHA-256)                          & 202 & 144 & 47.8 & 30.5 & 21.9 & 15.5 \\
+Animagus (HMAC-SHA3-256)                         & 2013 & 1049 & 383 & 310 & 273 & 239 \\
+Animagus (HMAC-SHA3-256), B8$^\ast$              & 1997 & 1041 & 381 & 309 & 273 & 239 \\
+\hline
+\multicolumn{7}{l}{\emph{Software only, AES-128 (STM32H553 build)}} \\
+AES-XTS$^\dagger$                                & 94.5 & 75.4 & 61.1 & 58.7 & 57.5 & 56.6 \\
+HCTR2, constant-time POLYVAL                     & 168 & 165 & 163 & 163 & 163 & 163 \\
+Animagus (HMAC-SHA-256)                          & 592 & 327 & 191 & 168 & 156 & 147 \\
+Animagus (HMAC-SHA3-256)                         & 2134 & 1099 & 433 & 361 & 324 & 290 \\
+Animagus (HMAC-SHA3-256), B8$^\ast$              & 2118 & 1092 & 432 & 360 & 324 & 290 \\
+\hline
+\multicolumn{7}{l}{\footnotesize $^\dagger$Narrow-block mode, listed as a reference only.} \\
+\multicolumn{7}{l}{\footnotesize $^\ast$Role codes padded to one byte: a measurement variant, not the specified encoding.}
+\end{tabular}
+\end{table}

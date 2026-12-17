@@ -1,0 +1,36 @@
+[emu] stm32h553 model: Unicorn Cortex-M33 + RCC/PWR/FLASH/ICACHE/GPIO/USART3/AES/HASH/DWT; DWT->CYCCNT = executed instructions + peripheral latency, profile central: AES 51/75 per block (128/256), key preparation 59/82, +1 per DINR write; HASH SHA2-256 blk 66 fin 66/165 key 165/165, SHA3-256 blk 58 fin 58/145 key 145/145
+
+=== Animagus, HCTR2, AES-XTS (wide-block modes) on STM32H553, Cortex-M33 @ 250 MHz ===
+build Dec 17 2026 13:08:58, gcc 13.2.1 20231009
+Self-tests (all HMAC split points):
+  AES-128/192/256 software, FIPS 197 App. C    ok (3 checks)
+  AES^-1 software, 128-256: FIPS 197, round trips ok (102 checks)
+  AES^-1 constant-time, 128-256: FIPS 197, round trips ok (102 checks)
+  AES^-1 STM32H5 AES, 128/256: FIPS 197, round trips ok (100 checks)
+  ECB                                          skipped (not on this chip)
+  CryptoCell                                   skipped (not on this chip)
+  AES STM32H5 AES: FIPS 197, vs software       ok (93 checks)
+  STM32H5 AES: 3 keys x 2 directions, mixed    ok (200 checks)
+  SHA3-256 / Keccak-f[1600] (software x2, H5)  ok (62 checks)
+  SHA-256 (software x2, STM32H5 HASH)          ok (27 checks)
+  Hashes, HMAC: 90 known answers (+H5 HASH)    ok (14364 checks)
+  HMAC on bit strings vs bytes (both hashes)   ok (80 checks)
+  STM32H5 HMAC: SHA-256 bit strings, SHA3-256  ok (240 checks)
+  Animagus: known answers, 3 profiles          ok (2856 checks)
+                                               321 answers, 81 with ref. hash + ct AES^-1, 312 on hardware
+  POLYVAL: 96 vectors (ct32, ct64, table4, table8) ok (656 checks)
+  XCTR: 180 official vectors (all AES backends) ok (320 checks)
+  HCTR2: 700 official vectors (all backends)   ok (10300 checks)
+  AES-XTS: 14 known answers (all AES backends) ok (56 checks)
+Self-tests: all passed (29561 checks, 0 failures)
+
+Example (HMAC-SHA3-256, AES-128, 64 bytes, tweak ...07):
+  plaintext : Animagus on a microcontroller: a 64-byte wide block!
+  ciphertext: 1dd8c731ba47e999bd52cb061453478b47d5154e3461c147aa54c152e5327b7f
+              0648d35acd60a26e848a6c7eee2d790338484d4c316661789e0092add412784b
+  decrypted : matches (54759 + 54621 cycles)
+  last plaintext bit flipped: 4 of 4 ciphertext blocks changed
+
+DONE: PASS
+
+[emu] firmware stopped in platform_halt(status=0); 1,040,169,531 instructions in 43.3 s (24.0 MIPS emulated); SYSCLK 250 MHz; AES: 46,402 blocks encrypted, 4,956 decrypted, 12,966 key loads, 4,337 key preparations (3,799,801 cycles); HASH: 9,773 INIT, 13,674 partial digests, 9,773 last blocks, 8,066/8,066 HMAC key phases, 48,484 compressions (4,046,367 cycles); 1,941 UART bytes

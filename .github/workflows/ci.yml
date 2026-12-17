@@ -1,0 +1,44 @@
+# Builds the firmware for both chips with the same toolchain as the published
+# results (GCC 13.2.1, Ubuntu 24.04 package), runs the portable code natively,
+# tests the peripheral models, checks the Animagus reference against NIST and
+# the known answers, and runs every self-test of both firmware images in the
+# emulators (AES peripheral, HASH peripheral and CryptoCell backends included).
+# The full benchmark (make results) takes about 40 minutes and is not run here.
+name: ci
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi
+          arm-none-eabi-gcc --version | head -1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Python packages
+        run: pip install -r requirements.txt
+      - name: Host build and self-tests
+        run: make host
+      - name: Animagus reference and known answers
+        run: |
+          git clone --depth 1 https://github.com/gulnihalozturk/animagus ../animagus
+          make kat-check ANIMAGUS_REPO=../animagus
+      - name: Peripheral model tests
+        run: |
+          python3 emu/test_h5_periph.py
+          python3 emu/test_cryptocell.py
+          python3 tools/role_code_alignment.py
+      - name: Firmware self-tests in the emulators (STM32H553, nRF52840)
+        run: |
+          make CHIP=stm32h553 B=build/stm32h553-selftest RUN_BENCHMARKS=0 all
+          python3 emu/stm32h553_emu.py build/stm32h553-selftest/animagus.elf
+          make CHIP=nrf52840 B=build/nrf52840-selftest RUN_BENCHMARKS=0 all
+          python3 emu/nrf52_emu.py --chip nrf52840 build/nrf52840-selftest/animagus.elf
+      - name: Benchmark firmware builds
+        run: |
+          make CHIP=stm32h553
+          make CHIP=nrf52840

@@ -1,0 +1,24 @@
+\begin{table}[!hbt]
+\caption{Speed-up of Animagus with HMAC-SHA-256 over HCTR2 (time of HCTR2 divided by that of Animagus; encryption, AES-128) under all combinations of the CPU timing model ($P = 1, 2, 3$) and the latency profiles of Table~\ref{tab:mcu-latency}. Minimum and maximum, rounded outwards; values above 1 favor Animagus.}
+\label{tab:mcu-robust}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\hline
+ & \multicolumn{6}{c}{Message length (bytes)} \\
+POLYVAL of HCTR2 & 32 & 64 & 256 & 512 & 1024 & 4096 \\
+\hline\hline
+\multicolumn{7}{l}{\emph{STM32H553 (AES and HASH peripherals)}} \\
+Constant-time        & 0.77--0.93 & 1.20--1.48 & 2.79--3.33 & 3.64--4.26 & 4.29--4.95 & 4.97--5.65 \\
+4-bit tables         & 0.91--1.08 & 1.50--1.78 & 3.63--4.14 & 4.76--5.32 & 5.64--6.20 & 6.54--7.08 \\
+8-bit tables         & 0.55--0.64 & 0.80--0.93 & 1.74--1.96 & 2.24--2.48 & 2.63--2.86 & 3.03--3.25 \\
+\hline
+\multicolumn{7}{l}{\emph{nRF52840 (CryptoCell-310)}} \\
+Constant-time        & 0.74--1.14 & 0.85--1.25 & 1.87--3.22 & 2.70--5.01 & 3.54--7.09 & 4.68--10.43 \\
+4-bit tables         & 0.82--1.26 & 1.01--1.47 & 2.40--4.00 & 3.52--6.30 & 4.65--8.97 & 6.09--13.27 \\
+8-bit tables         & 0.60--0.90 & 0.64--0.88 & 1.24--1.95 & 1.73--2.95 & 2.22--4.10 & 2.85--5.95 \\
+\hline
+\end{tabular}
+\end{table}

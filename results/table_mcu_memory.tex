@@ -1,0 +1,37 @@
+\begin{table}[!hbt]
+\caption{Memory footprint with AES-128, in bytes: flash for key setup, encryption and decryption (including the hardware drivers); static RAM (tables); per-key context; peak stack depth; and their sum (RAM). Each configuration is built with only the backends it uses. Key setup in $\mu$s at the clock of the chip, estimated as in Table~\ref{tab:mcu-speed}.}
+\label{tab:mcu-memory}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\hline
+Mode & Flash & Static & Context & Stack & RAM & Key setup \\
+\hline\hline
+\multicolumn{7}{l}{\emph{STM32H553: AES and HASH peripherals}} \\
+AES-XTS$^\dagger$                                & 1{,}300 & 8 & 132 & 124 & 264 & 2.39 \\
+HCTR2, constant-time POLYVAL                     & 5{,}256 & 8 & 300 & 472 & 780 & 13.6 \\
+HCTR2, 4-bit POLYVAL tables                      & 2{,}812 & 8 & 412 & 292 & 712 & 17.1 \\
+HCTR2, 8-bit POLYVAL tables                      & 3{,}308 & 8 & 4{,}252 & 292 & 4{,}552 & 56.3 \\
+Animagus (HMAC-SHA-256)                          & 4{,}500 & 8 & 340 & 476 & 824 & 44.5 \\
+Animagus (HMAC-SHA3-256)                         & 9{,}396 & 8 & 680 & 1{,}476 & 2{,}164 & 192 \\
+Animagus (HMAC-SHA3-256), B8$^\ast$              & 4{,}508 & 8 & 680 & 856 & 1{,}544 & 64.8 \\
+\hline
+\multicolumn{7}{l}{\emph{nRF52840: AES and SHA-256 on the CryptoCell-310}} \\
+AES-XTS$^\dagger$                                & 1{,}948 & 516 & 72 & 448 & 1{,}036 & 3.78 \\
+HCTR2, constant-time POLYVAL                     & 5{,}308 & 516 & 260 & 472 & 1{,}248 & 49.8 \\
+HCTR2, 4-bit POLYVAL tables                      & 2{,}864 & 516 & 372 & 320 & 1{,}208 & 64.1 \\
+HCTR2, 8-bit POLYVAL tables                      & 3{,}360 & 516 & 4{,}212 & 320 & 5{,}048 & 218 \\
+Animagus (HMAC-SHA-256)                          & 4{,}912 & 516 & 216 & 816 & 1{,}548 & 269 \\
+Animagus (HMAC-SHA3-256)                         & 8{,}124 & 516 & 560 & 1{,}812 & 2{,}888 & 3{,}523 \\
+\hline
+\multicolumn{7}{l}{\emph{Software only (STM32H553 build)}} \\
+AES-XTS$^\dagger$                                & 2{,}724 & 2{,}312 & 584 & 320 & 3{,}216 & 28.7 \\
+HCTR2, constant-time POLYVAL                     & 6{,}636 & 2{,}312 & 596 & 472 & 3{,}380 & 41.2 \\
+Animagus (HMAC-SHA-256)                          & 6{,}908 & 2{,}312 & 1{,}240 & 1{,}212 & 4{,}764 & 261 \\
+Animagus (HMAC-SHA3-256)                         & 9{,}460 & 2{,}312 & 1{,}584 & 1{,}812 & 5{,}708 & 976 \\
+\hline
+\multicolumn{7}{l}{\footnotesize $^\dagger$Narrow-block mode, listed as a reference only. $^\ast$Measurement variant (see text).}
+\end{tabular}
+\end{table}

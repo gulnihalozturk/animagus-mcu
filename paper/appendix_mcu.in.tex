@@ -1,0 +1,340 @@
+% Appendix of the paper: microcontroller implementations on the STM32H553 and
+% the nRF52840. It is placed after \appendix and before the references, and
+% refers to Section~\ref{sec:implementation} and
+% Table~\ref{tab:animagus-performance} of the paper, and to the
+% HMAC-SHA-256 instantiation of Section 2. Every number in this file is filled in by
+% tools/make_tables.py from results/stm32h553/ and results/nrf52840/ (fields
+% in double angle brackets; the values are listed in results/values.txt), the
+% tables as well.
+% Bibliography keys: HCTR2 is that of the paper; stm32h5rm, stm32h553ds,
+% stm32h5errata, nrf52840ps, armCortexM4TRM, RFC8452, ShoupGCM, Unicorn,
+% wolfSSLCC310 and TFM-cc3xx are in paper/mcu_refs.bib.
+% TODO(authors): once run on boards, replace the estimated cycles by the DWT
+% cycle counts that the same firmware prints (see the README) and drop the
+% estimation paragraphs that no longer apply.
+
+\section{Microcontroller Implementations}
+\label{app:mcu}
+
+This appendix complements the measurements of Section~\ref{sec:implementation}
+with two microcontrollers that have AES and hash hardware but no carry-less
+multiplication (Table~\ref{tab:mcu-devices}). The
+STM32H553~\cite{stm32h553ds,stm32h5rm} has an Arm Cortex-M33 core at
+250~MHz, an AES peripheral for 128- and 256-bit keys in both directions, and
+a HASH peripheral that computes SHA-2 and SHA-3, also in HMAC mode. The
+nRF52840~\cite{nrf52840ps} has an Arm Cortex-M4F core at 64~MHz and an Arm
+CryptoCell-310 coprocessor that computes AES-128 in both directions and
+SHA-256, but not SHA-3. Neither core has instructions for AES, SHA-2, SHA-3 or
+carry-less multiplication~\cite{armCortexM4TRM}. The AES peripheral of the
+STM32H553 computes GHASH in its GCM and GMAC modes, but only with the hash
+subkey $E_K(0^{128})$ of the loaded key, which is not the key that POLYVAL
+needs in HCTR2 (RFC~8452 relates POLYVAL with key $h$ to GHASH with key
+$\mathrm{mulX_{GHASH}}(\mathrm{ByteReverse}(h))$~\cite{RFC8452}); the
+CryptoCell-310 has no GHASH unit. On both chips, POLYVAL is therefore
+computed in software, while Animagus can place both its block cipher and its
+keyed hash in hardware. In each case, we give every mode the hardware support
+it can use.
+
+\begin{table}[!hbt]
+\caption{The two devices and the hardware used by each mode. Neither core has
+instructions for AES, SHA-2, SHA-3 or carry-less multiplication.}
+\label{tab:mcu-devices}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{4.75cm} >{\raggedright\arraybackslash}p{4.75cm}}
+\hline
+ & STM32H553 & nRF52840 \\
+\hline\hline
+Core & Arm Cortex-M33, 250~MHz; 8~KiB instruction cache & Arm Cortex-M4F, 64~MHz \\
+Memory & 1~MiB flash (5 wait states at 250~MHz), 304~KiB RAM & 1~MiB flash, 256~KiB RAM \\
+AES hardware & AES peripheral: 128- and 256-bit keys, encryption and decryption
+  (ECB, CBC, CTR, GCM, GMAC, CCM) & CryptoCell-310: AES-128, encryption and
+  decryption; ECB peripheral (encryption) \\
+Hash hardware & HASH peripheral: SHA-1, SHA-2, SHA-3, SHAKE; HMAC mode &
+  CryptoCell-310: SHA-1, SHA-224, SHA-256 \\
+Carry-less multiplication & none (GHASH only inside GCM/GMAC) & none \\
+\hline
+Animagus & AES on the AES peripheral; HMAC-SHA-256 on the HASH peripheral;
+  HMAC-SHA3-256: key derivation on the HASH peripheral, core hash with
+  Keccak-$f$ in software (see below) & AES and SHA-256 compression on the
+  CryptoCell; HMAC-SHA3-256 with Keccak-$f$ in software \\
+HCTR2 & AES (both directions) on the AES peripheral; POLYVAL in software & AES
+  (both directions) on the CryptoCell; POLYVAL in software \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Instantiations and the role codes.}
+Besides the HMAC-SHA3-256 instantiation of the paper, we measure the
+HMAC-SHA-256 instantiation of Section~2, which uses the same labels, the same
+derivation format and the same hash-input encodings, and which can use the
+SHA-256 hardware of both chips. Its role codes $10$ and $01$ occupy the two
+most significant bits of the byte that follows the tail, as SHA-256 converts
+bytes to bits most significant bit first. The two-bit role codes have a
+consequence on the STM32H553. Its HASH peripheral takes a message as 32-bit
+words and the number of valid bits of the last word; with SHA-3 selected, the
+three low bits of that number are forced to zero~\cite[Sect.~40.4.6]{stm32h5rm},
+so a SHA-3 message must consist of whole bytes, whereas SHA-2 messages may
+have any bit length. A core hash input $\overline{P} \parallel 10 \parallel T$
+has $|\overline{P}| + 2 + n$ bits, which is a whole number of bytes only if
+$|\overline{P}| \equiv 6 \pmod 8$; for messages of whole bytes, it is two bits
+longer than a whole number of bytes. The same holds for the input of
+\texttt{MakeTweak}, which ends with $00 \parallel 0^n$. The hardware padding
+cannot be disabled and the peripheral has no unpadded Keccak-$f$ mode, so
+these inputs cannot be hashed by the SHA-3 hardware. With HMAC-SHA3-256 on the
+STM32H553, we therefore run the key derivation, whose inputs are byte strings,
+on the HASH peripheral, and the two core hashes with the software Keccak-$f$;
+the ciphertexts are those of the specification. To measure what the two-bit
+role codes cost on this chip, we also measure a variant, denoted B8, in which
+the role codes are padded with six zero bits to one byte (\texttt{0x01} and
+\texttt{0x02}), so that the core hash inputs of byte-string messages are byte
+strings and run on the SHA-3 hardware. B8 is a measurement variant only, not
+a proposal: its ciphertexts differ from those of the specification. We
+measure it in software as well, where it shows the cost of the encoding
+itself.
+
+\paragraph{Implementation.}
+All modes share one AES layer with a backend for each AES unit and a 32-bit
+table implementation in software, and AES-XTS is listed as a narrow-block
+reference. The peripherals are driven through their documented registers by
+bare-metal drivers, polled, without DMA. The AES peripheral of the STM32H553
+holds a single key: the driver writes the key registers, and runs the key
+preparation that decryption requires, only when the key or the direction
+changes, and processes one block at a time with byte swapping. Animagus uses
+four AES keys in turn, so an encryption loads <<h_keyload_4096>> keys
+(head1, head2, seed, head1, head2, ctr; <<h_keyload_32>> with an empty
+tail), and a decryption also prepares <<h_prep_dec_4096>> decryption keys,
+whereas HCTR2 keeps its key loaded when it encrypts and loads
+<<h_hctr2_keyload_dec_4096>> keys and prepares <<h_hctr2_prep_dec_4096>> when
+it decrypts. The HASH peripheral computes each HMAC in its HMAC mode: the
+driver writes the key, the message and the key again, and the peripheral
+pads, for SHA-2 also messages whose last word holds only some valid bits. On
+the nRF52840, the CryptoCell driver computes AES-128 in ECB mode over DMA, up
+to 16 blocks per transfer, and the SHA-256 compression function, with the
+HMAC padding in software and the inner and outer states precomputed. The counter of Animagus, $E_{K_\mathrm{ctr}}(J \oplus \langle i
+\rangle)$, and the XCTR counter of HCTR2, $E_K(S \oplus \mathrm{le64}(i))$,
+combine the block index by XOR, while the CTR modes of both AES units add it,
+so both modes prepare their counter blocks on the CPU. HMAC-SHA3-256 in
+software uses a bit-interleaved Keccak-$f$ with precomputed inner and outer
+states. For HCTR2, we measure three POLYVAL implementations: a constant-time
+one with $32 \times 32$-bit multiplications on bit-masked operands,
+Karatsuba multiplication and a Montgomery reduction by shifts; and the
+table-based method of Shoup~\cite{ShoupGCM} with 4-bit (256~bytes per key)
+and 8-bit (4~KiB per key) tables, which index memory with secret data. We
+validated Animagus against 321 known answers for the two instantiations and
+B8 (the 27 normative test vectors of the repository of
+Section~\ref{sec:implementation} and further answers from an independent
+reference implementation, for lengths up to 4096 bytes), and HCTR2 against
+the 96 POLYVAL, 180 XCTR and 700 HCTR2 test vectors of its reference
+implementation~\cite{HCTR2}, in every measured configuration; the firmware
+runs <<h_checks>> checks on the STM32H553 and <<n_checks>> on the nRF52840
+before timing. The code was compiled with GCC~13.2 (\texttt{-O2
+-fno-schedule-insns}); all measurements use a 16-byte tweak, AES-128 unless
+stated otherwise. The firmware, the emulators described below and the
+measurements were developed with the assistance of a large language model
+(Claude, Anthropic).
+
+\paragraph{Measurement method: exact and estimated quantities.}
+Without access to boards, we executed the firmware in emulators of the two
+chips: an instruction-set emulator of the Cortex-M33 and of the Cortex-M4
+(Unicorn~\cite{Unicorn}, based on QEMU) with the memory map of each chip and
+functional models of the peripherals the firmware uses. The models of the
+AES and HASH peripherals of the STM32H553 implement the register interface,
+the sequences and the restrictions of the reference manual~\cite{stm32h5rm},
+whose errata sheet lists nothing for them~\cite{stm32h5errata}; the model of
+the CryptoCell takes its register layout from Nordic's documentation and the
+word orders from Arm's drivers for the CryptoCell-312~\cite{TFM-cc3xx}, whose
+registers have the same offsets. The models reject uses that the documentation
+forbids or does not describe, and compute their results with implementations
+independent of the firmware. The same firmware image is built to run
+unchanged on the boards, where it prints cycle counts. We distinguish three
+kinds of results.
+\begin{itemize}
+\item \emph{Exact}, in the sense that a board running the same image gives
+the same values: code size, static RAM, context size, peak stack depth
+(measured by painting the stack), the number of executed instructions apart
+from the iterations of the drivers' busy-wait loops (which the emulator
+leaves after one test), and the number and kind of the hardware operations
+of each message. For instance, Animagus with HMAC-SHA-256 on the STM32H553
+processes <<h_aesblk_32>> AES blocks for a 32-byte message and
+<<h_aesblk_4096>> for 4096 bytes; on the nRF52840 it makes
+<<n_hashops_32>> SHA-256 transfers (<<n_hashblk_32>> blocks) and
+<<n_aesops_32>> AES transfers for 32 bytes, and <<n_hashops_4096>> SHA-256
+transfers (<<n_hashblk_4096>> blocks) and <<n_aesops_4096>> AES transfers
+(<<n_aesblk_4096>> blocks) for 4096 bytes.
+\item \emph{Established against the models only}: functional correctness of
+the hardware backends. All test vectors pass with every backend in the
+emulators, but the drivers have not run on silicon. The self-tests that the
+firmware runs before timing would detect a mismatch on a board.
+\item \emph{Estimated}: execution time. It is the sum of a CPU part and a
+hardware part. The CPU part converts the executed instructions into cycles
+with the instruction timings of the Cortex-M4 Technical Reference
+Manual~\cite{armCortexM4TRM}, with a pipeline refill of $P = 1$, 2 or 3
+cycles per taken branch; this gives between <<cpi_min>> and <<cpi_max>>
+cycles per instruction for the modes of Table~\ref{tab:mcu-speed}. Arm does
+not publish instruction timings for the Cortex-M33, whose pipeline also has
+three stages, and we use the same model for it. On the STM32H553, the CPU
+part also includes the stalls of the 8~KiB instruction cache (two-way, 16-byte
+lines), which we simulate for the instruction fetches and literal loads, with
+the flash latency as miss penalty; at most <<h_cache_share_max>>\% of a
+measured time are stalls. The hardware part charges each hardware operation
+a latency while the CPU waits for it (Table~\ref{tab:mcu-latency}). For the
+STM32H553, these are the processing times of the reference manual: 51 and 75
+cycles per AES block for 128- and 256-bit keys, 59 and 82 cycles for the key
+preparation, up to 3 wait cycles between input words, and 66 and 58 cycles
+per SHA2-256 and SHA3-256 block, of which 50 and 24 are computation, with
+the last block and the HMAC key phases taking 1 to 2.5 times as long; the
+three profiles take the lower ends, the middle and the upper ends of these
+ranges. For the CryptoCell, whose latencies are not specified, we use three
+profiles: the \emph{fast} profile takes the 4
+cycles per AES round that the AES engine reports and one cycle per SHA-256
+round, the \emph{central} profile the AES-128-CBC and SHA-256 throughputs
+measured by wolfSSL with the CryptoCell of an nRF52840
+board~\cite{wolfSSLCC310}, and the \emph{slow} profile doubles the central
+one; the cost of a transfer is taken as 16, 64 and 256 cycles.
+\end{itemize}
+Table~\ref{tab:mcu-speed} uses $P = 2$ and the central profiles. Since the
+CPU part does not depend on the latencies, each time is a linear function of
+them, and the counts of hardware operations give the time under any other
+latency; Table~\ref{tab:mcu-robust} lists the extremes over all combinations.
+
+%%LATENCY_TABLE%%
+
+%%SPEED_TABLE%%
+
+\paragraph{STM32H553: AES and HMAC in hardware.}
+With AES on the AES peripheral and HMAC-SHA-256 on the HASH peripheral,
+Animagus needs <<h_anim_4096>> cycles per byte for 4096-byte messages
+(<<h_us_anim_4096>>~$\mu$s at 250~MHz, <<h_mbs_anim_4096>>~MB/s), and
+<<h_xtsratio_4096>> times the time of AES-XTS. HCTR2 also computes its AES
+calls in hardware, but POLYVAL remains on the CPU, where it accounts for
+<<h_pvshare_ct32_4096>>\%, <<h_pvshare_table4_4096>>\% and
+<<h_pvshare_table8_4096>>\% of HCTR2 at 4096 bytes with the constant-time,
+4-bit and 8-bit implementations (<<h_pv_ct32>>, <<h_pv_table4>> and
+<<h_pv_table8>> cycles per block). HCTR2 needs <<h_ct32_4096>>,
+<<h_table4_4096>> and <<h_table8_4096>> cycles per byte, so that Animagus is
+<<h_speedup_ct32_4096>>, <<h_speedup_table4_4096>> and
+<<h_speedup_table8_4096>> times as fast at 4096 bytes. For short messages,
+the fixed cost of Animagus dominates. At 32 bytes, its two HMAC evaluations
+keep the HASH peripheral busy for <<h_hashlat_32>> cycles (each one an inner
+key phase, a last block and an outer key phase), its five AES blocks take
+<<h_aeslat_32>> cycles of AES latency including the wait cycles between input
+words, and the CPU writes every key, message and counter word to the
+peripherals and reads every result word: Animagus needs <<h_anim_32>> cycles per byte, against <<h_ct32_32>> and
+<<h_table8_32>> for HCTR2 with the constant-time and the 8-bit POLYVAL.
+Animagus is faster than HCTR2 with the constant-time and the 4-bit POLYVAL
+from <<h_from_ct32>> bytes on, and than HCTR2 with 8-bit tables from
+<<h_from_table8>> bytes on. The polled drivers move every word through the
+CPU: Animagus executes <<h_ipb_4096>> instructions per byte at 4096 bytes on
+the STM32H553, against <<n_ipb_4096>> on the nRF52840, whose CryptoCell reads
+its input by DMA, and the latencies of the peripherals account for only
+<<h_hwshare_4096>>\% of its time; with DMA, the STM32H553 would leave more of
+the work to its peripherals. With 256-bit keys, Animagus needs
+<<h_anim256_4096>> cycles per byte at 4096 bytes and HCTR2
+<<h_ct32256_4096>> and <<h_t8256_4096>> with the constant-time and 8-bit
+POLYVAL.
+
+With HMAC-SHA3-256 in the specified encoding, the core hashes run in
+software and Animagus needs <<h_sha3_4096>> cycles per byte at 4096 bytes and
+<<h_sha3_32>> at 32 bytes, slower than every HCTR2 variant at every length.
+The B8 variant, whose core hash inputs run on the SHA-3 hardware, needs
+<<h_b8_4096>> and <<h_b8_32>> cycles per byte: the specified encoding is
+<<h_role_cmin>> to <<h_role_cmax>> times as slow at the tabulated lengths
+(Table~\ref{tab:mcu-role}), and at least <<h_role_min>> times under every
+timing assumption. In software, the specified encoding costs at most
+<<swrole_pct>>\% more than B8 on both chips, for assembling the shifted
+tweak bits. B8 would be the fastest instantiation on
+this chip: Animagus with HMAC-SHA-256 takes <<h_b8_vs_sha256_4096>> times its
+time at 4096 bytes, since a SHA3-256 block covers 136 bytes in 58 cycles and a
+SHA2-256 block 64 bytes in 66 cycles. Key setup takes <<h_setup_anim_sha3_h5_us>>~$\mu$s with the
+specified encoding, whose key derivation runs on the SHA-3 hardware but which
+still prepares the software HMAC states of the core hash, against
+<<h_setup_anim_sha3b8_h5_us>>~$\mu$s for B8 and
+<<h_setup_anim_sha3_ms>>~ms entirely in software.
+
+%%ROLE_TABLE%%
+
+\paragraph{nRF52840: AES and SHA-256 in hardware.}
+With both AES and SHA-256 on the CryptoCell, Animagus with HMAC-SHA-256 needs
+<<n_anim_4096>> cycles per byte for 4096-byte messages
+(<<n_us_anim_4096>>~$\mu$s at 64~MHz), <<n_xtsratio_4096>> times the time of
+AES-XTS. HCTR2 needs <<n_ct32_4096>>, <<n_table4_4096>> and
+<<n_table8_4096>> cycles per byte with the constant-time, 4-bit and 8-bit
+POLYVAL, so that Animagus is <<n_speedup_ct32_4096>>,
+<<n_speedup_table4_4096>> and <<n_speedup_table8_4096>> times as fast at 4096
+bytes. At 32 bytes, Animagus needs <<n_anim_32>> cycles per byte against
+<<n_ct32_32>> and <<n_table8_32>> for HCTR2 with the constant-time and 8-bit
+POLYVAL; it is faster than HCTR2 with the constant-time POLYVAL from
+<<n_from_ct32>> bytes on, with 4-bit tables from <<n_from_table4>> bytes on,
+and with 8-bit tables from <<n_from_table8>> bytes on. Without SHA-3
+hardware, HMAC-SHA3-256 remains slower than HCTR2 at every length
+(<<n_sha3_4096>> cycles per byte at 4096 bytes), and the B8 variant gives
+the same (<<n_b8_4096>>).
+
+%%ROBUST_TABLE%%
+
+At the tabulated lengths from 256 bytes on, Animagus with HMAC-SHA-256 is
+faster than every HCTR2 variant on both chips under every combination of the
+CPU model and the latency profiles (Table~\ref{tab:mcu-robust}), and HCTR2
+with 8-bit tables is faster at 32 bytes under every combination. At 4096
+bytes, Animagus is faster by a factor of <<h_rmin_table8_4096>> to
+<<h_rmax_table8_4096>> against the 8-bit tables and of <<h_rmin_ct32_4096>> to
+<<h_rmax_ct32_4096>> against the constant-time POLYVAL on the STM32H553,
+whose latencies are documented, and of <<n_rmin_table8_4096>> to
+<<n_rmax_table8_4096>> and <<n_rmin_ct32_4096>> to <<n_rmax_ct32_4096>> on the
+nRF52840, whose CryptoCell latencies are estimates. Decryption costs within
+<<h_anim_decdiff>>\% of encryption for Animagus on the STM32H553, including its
+four decryption key preparations, and within <<n_anim_decdiff>>\% on the
+nRF52840 (Table~\ref{tab:mcu-dec}).
+
+%%DEC_TABLE%%
+
+%%MEMORY_TABLE%%
+
+\paragraph{Memory.}
+Table~\ref{tab:mcu-memory} lists the memory footprint of each
+configuration, built with only the backends it uses; RAM is the sum of the
+static data, the context and the peak stack depth. On the STM32H553, Animagus
+with HMAC-SHA-256 needs <<h_fp_anim_sha256_h5_flash>> bytes of flash and
+<<h_fp_anim_sha256_h5_ram>> bytes of RAM, against <<h_fp_hctr2_h5_flash>> and
+<<h_fp_hctr2_h5_ram>> for HCTR2 with the constant-time POLYVAL, whose unrolled
+multiplication dominates its code size, <<h_fp_hctr2_t4_h5_flash>> and
+<<h_fp_hctr2_t4_h5_ram>> with 4-bit tables, and <<h_fp_hctr2_t8_h5_flash>> and
+<<h_fp_hctr2_t8_h5_ram>> with 8-bit tables, which add 4~KiB to every key
+context. Animagus keeps its five working keys unexpanded for the peripherals,
+which gives it a context of <<h_fp_anim_sha256_h5_ctx>> bytes, and its stack
+(<<h_fp_anim_sha256_h5_stack>> bytes) is about that of HCTR2 with the
+constant-time POLYVAL (<<h_fp_hctr2_h5_stack>> bytes). With HMAC-SHA3-256 in the specified encoding, the software
+Keccak-$f$ and the HMAC states raise the footprint to
+<<h_fp_anim_sha3_h5_flash>> bytes of flash and <<h_fp_anim_sha3_h5_ram>> bytes
+of RAM. On the nRF52840, Animagus with HMAC-SHA-256 needs
+<<n_fp_anim_sha256_cc_flash>> bytes of flash and <<n_fp_anim_sha256_cc_ram>>
+bytes of RAM, against <<n_fp_hctr2_cc_flash>> and <<n_fp_hctr2_cc_ram>> for
+HCTR2 with the constant-time POLYVAL and <<n_fp_hctr2_t8_cc_flash>> and
+<<n_fp_hctr2_t8_cc_ram>> with 8-bit tables. Key setup takes
+<<h_fp_anim_sha256_h5_setup_us>>~$\mu$s for Animagus with HMAC-SHA-256 on the
+STM32H553 and <<n_fp_anim_sha256_cc_setup_us>>~$\mu$s on the nRF52840, against
+<<h_fp_hctr2_h5_setup_us>> and <<n_fp_hctr2_cc_setup_us>>~$\mu$s for HCTR2
+with the constant-time POLYVAL; with HMAC-SHA3-256 and the key derivation in
+software it takes <<n_fp_anim_sha3_cc_setup_ms>>~ms on the nRF52840.
+
+\paragraph{Summary.}
+On both microcontrollers, which have AES and SHA-2 hardware but no
+carry-less multiplication, Animagus instantiated with HMAC-SHA-256
+outperforms HCTR2 for messages of 256 bytes and more, at the tabulated
+lengths and under every timing assumption we considered, both against a
+constant-time and against table-based POLYVAL implementations: at 4096
+bytes by factors of <<h_speedup_table8_4096>> and <<h_speedup_ct32_4096>> on
+the STM32H553 and <<n_speedup_table8_4096>> and <<n_speedup_ct32_4096>> on the
+nRF52840 against 8-bit tables and the constant-time POLYVAL, with the central
+assumptions. HCTR2 with 8-bit tables remains faster for 32-byte messages.
+With HMAC-SHA3-256, Animagus is slower than HCTR2 on both chips: the nRF52840
+has no SHA-3 hardware, and the SHA-3 hardware of the STM32H553 hashes whole
+bytes only, which excludes the core hash inputs with their two-bit role
+codes; with role codes of one byte, the same hardware would make this
+instantiation <<h_role_cmin>> to <<h_role_cmax>> times faster and the fastest
+on this chip. Code size, RAM and operation counts are exact; the cycle counts
+are estimates, and the hardware backends have run against models of the
+peripherals only: confirming both on boards remains to be done.

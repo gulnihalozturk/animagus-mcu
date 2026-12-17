@@ -1,0 +1,137 @@
+== stm32h553: estimated cycles/byte, P=2, central latencies (enc | dec) ==
+  xts-h5                  40.0     28.2     19.3     17.8     17.1     16.5  |     43.2     30.2     20.4     18.8     18.0     17.4
+  hctr2-h5               130.1    123.8    119.0    118.2    117.8    117.5  |    139.8    128.6    120.2    118.8    118.1    117.6
+  hctr2-t4-h5            152.3    151.7    151.2    151.1    151.1    151.1  |    162.0    156.5    152.4    151.7    151.4    151.1
+  hctr2-t8-h5             91.1     80.3     72.1     70.8     70.1     69.6  |    100.8     85.1     73.4     71.4     70.4     69.7
+  anim-sha256-h5         157.8     94.8     39.7     30.5     25.9     22.4  |    168.8     99.7     40.9     31.1     26.2     22.5
+  anim-sha3-h5          2061.7   1045.0    385.8    314.3    278.6    244.7  |   2059.1   1044.1    385.9    314.3    278.6    244.7
+  anim-sha3b8-h5         143.2     87.9     36.7     28.4     24.2     21.0  |    154.2     92.4     37.9     28.9     24.5     21.1
+  xts256-h5               46.7     32.3     21.5     19.7     18.8     18.2  |     50.6     34.7     22.8     20.8     19.8     19.1
+  hctr2-256-h5           131.8    125.3    120.5    119.7    119.3    119.0  |    146.4    132.7    122.4    120.7    119.8    119.2
+  hctr2-t8-256-h5         92.8     81.8     73.7     72.3     71.6     71.1  |    107.4     89.2     75.5     73.2     72.1     71.2
+  anim-sha256-256-h5     181.0    108.2     44.1     33.5     28.1     24.1  |    194.8    114.5     45.7     34.3     28.5     24.2
+  anim-sha3-256-h5      2076.4   1054.2    389.2    316.7    280.5    246.3  |   2076.7   1054.7    389.7    317.0    280.7    246.3
+  anim-sha3b8-256-h5     166.4    101.3     41.2     31.4     26.4     22.7  |    180.2    107.3     42.7     32.1     26.8     22.8
+  xts                     97.0     78.0     63.6     61.3     60.1     59.2  |     94.5     75.4     61.1     58.7     57.5     56.6
+  hctr2                  168.9    165.7    163.4    163.0    162.8    162.6  |    167.7    165.2    163.2    162.9    162.7    162.6
+  anim-sha256            595.6    329.2    191.1    167.8    156.1    147.3  |    591.6    327.3    190.6    167.5    156.0    147.3
+  anim-sha3             2151.1   1107.5    435.2    361.5    324.8    290.1  |   2134.0   1098.7    433.5    360.7    324.4    290.0
+  anim-sha3b8           2122.6   1093.6    432.2    360.1    324.1    289.9  |   2118.4   1091.5    431.7    359.8    323.9    289.9
+== stm32h553: hardware operations per message, encryption | decryption (exact) ==
+  xts-h5              enc 32:aes_blk=3,aes_wait=9,aes_keyload=2  64:aes_blk=5,aes_wait=15,aes_keyload=2  256:aes_blk=17,aes_wait=51,aes_keyload=2  512:aes_blk=33,aes_wait=99,aes_keyload=2  1024:aes_blk=65,aes_wait=195,aes_keyload=2  4096:aes_blk=257,aes_wait=771,aes_keyload=2
+  xts-h5              dec 32:aes_blk=3,aes_prep=1,aes_wait=9,aes_keyload=2  64:aes_blk=5,aes_prep=1,aes_wait=15,aes_keyload=2  256:aes_blk=17,aes_prep=1,aes_wait=51,aes_keyload=2  512:aes_blk=33,aes_prep=1,aes_wait=99,aes_keyload=2  1024:aes_blk=65,aes_prep=1,aes_wait=195,aes_keyload=2  4096:aes_blk=257,aes_prep=1,aes_wait=771,aes_keyload=2
+  hctr2-h5            enc 32:aes_blk=2,aes_wait=6  64:aes_blk=4,aes_wait=12  256:aes_blk=16,aes_wait=48  512:aes_blk=32,aes_wait=96  1024:aes_blk=64,aes_wait=192  4096:aes_blk=256,aes_wait=768
+  hctr2-h5            dec 32:aes_blk=2,aes_prep=1,aes_wait=6,aes_keyload=2  64:aes_blk=4,aes_prep=1,aes_wait=12,aes_keyload=2  256:aes_blk=16,aes_prep=1,aes_wait=48,aes_keyload=2  512:aes_blk=32,aes_prep=1,aes_wait=96,aes_keyload=2  1024:aes_blk=64,aes_prep=1,aes_wait=192,aes_keyload=2  4096:aes_blk=256,aes_prep=1,aes_wait=768,aes_keyload=2
+  hctr2-t4-h5         enc 32:aes_blk=2,aes_wait=6  64:aes_blk=4,aes_wait=12  256:aes_blk=16,aes_wait=48  512:aes_blk=32,aes_wait=96  1024:aes_blk=64,aes_wait=192  4096:aes_blk=256,aes_wait=768
+  hctr2-t4-h5         dec 32:aes_blk=2,aes_prep=1,aes_wait=6,aes_keyload=2  64:aes_blk=4,aes_prep=1,aes_wait=12,aes_keyload=2  256:aes_blk=16,aes_prep=1,aes_wait=48,aes_keyload=2  512:aes_blk=32,aes_prep=1,aes_wait=96,aes_keyload=2  1024:aes_blk=64,aes_prep=1,aes_wait=192,aes_keyload=2  4096:aes_blk=256,aes_prep=1,aes_wait=768,aes_keyload=2
+  hctr2-t8-h5         enc 32:aes_blk=2,aes_wait=6  64:aes_blk=4,aes_wait=12  256:aes_blk=16,aes_wait=48  512:aes_blk=32,aes_wait=96  1024:aes_blk=64,aes_wait=192  4096:aes_blk=256,aes_wait=768
+  hctr2-t8-h5         dec 32:aes_blk=2,aes_prep=1,aes_wait=6,aes_keyload=2  64:aes_blk=4,aes_prep=1,aes_wait=12,aes_keyload=2  256:aes_blk=16,aes_prep=1,aes_wait=48,aes_keyload=2  512:aes_blk=32,aes_prep=1,aes_wait=96,aes_keyload=2  1024:aes_blk=64,aes_prep=1,aes_wait=192,aes_keyload=2  4096:aes_blk=256,aes_prep=1,aes_wait=768,aes_keyload=2
+  anim-sha256-h5      enc 32:aes_blk=5,aes_wait=15,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=5  64:aes_blk=7,aes_wait=21,hash_fin1=2,hash_kin=2,hash_kout=2,icache=6,aes_keyload=6  256:aes_blk=19,aes_wait=57,hash_blk=6,hash_fin1=2,hash_kin=2,hash_kout=2,icache=6,aes_keyload=6  512:aes_blk=35,aes_wait=105,hash_blk=14,hash_fin1=2,hash_kin=2,hash_kout=2,icache=6,aes_keyload=6  1024:aes_blk=67,aes_wait=201,hash_blk=30,hash_fin1=2,hash_kin=2,hash_kout=2,icache=6,aes_keyload=6  4096:aes_blk=259,aes_wait=777,hash_blk=126,hash_fin1=2,hash_kin=2,hash_kout=2,icache=6,aes_keyload=6
+  anim-sha256-h5      dec 32:aes_blk=5,aes_prep=4,aes_wait=15,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=5  64:aes_blk=7,aes_prep=4,aes_wait=21,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6  256:aes_blk=19,aes_prep=4,aes_wait=57,hash_blk=6,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6  512:aes_blk=35,aes_prep=4,aes_wait=105,hash_blk=14,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6  1024:aes_blk=67,aes_prep=4,aes_wait=201,hash_blk=30,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6  4096:aes_blk=259,aes_prep=4,aes_wait=777,hash_blk=126,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6
+  anim-sha3-h5        enc 32:aes_blk=5,aes_wait=15,icache=80,aes_keyload=5  64:aes_blk=7,aes_wait=21,icache=91,aes_keyload=6  256:aes_blk=19,aes_wait=57,icache=76,aes_keyload=6  512:aes_blk=35,aes_wait=105,icache=76,aes_keyload=6  1024:aes_blk=67,aes_wait=201,icache=76,aes_keyload=6  4096:aes_blk=259,aes_wait=777,icache=76,aes_keyload=6
+  anim-sha3-h5        dec 32:aes_blk=5,aes_prep=4,aes_wait=15,icache=8,aes_keyload=5  64:aes_blk=7,aes_prep=4,aes_wait=21,icache=23,aes_keyload=6  256:aes_blk=19,aes_prep=4,aes_wait=57,icache=23,aes_keyload=6  512:aes_blk=35,aes_prep=4,aes_wait=105,icache=23,aes_keyload=6  1024:aes_blk=67,aes_prep=4,aes_wait=201,icache=23,aes_keyload=6  4096:aes_blk=259,aes_prep=4,aes_wait=777,icache=23,aes_keyload=6
+  anim-sha3b8-h5      enc 32:aes_blk=5,aes_wait=15,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=5  64:aes_blk=7,aes_wait=21,hash_fin1=2,hash_kin=2,hash_kout=2,icache=10,aes_keyload=6  256:aes_blk=19,aes_wait=57,hash_blk=2,hash_fin1=2,hash_kin=2,hash_kout=2,icache=10,aes_keyload=6  512:aes_blk=35,aes_wait=105,hash_blk=6,hash_fin1=2,hash_kin=2,hash_kout=2,icache=10,aes_keyload=6  1024:aes_blk=67,aes_wait=201,hash_blk=14,hash_fin1=2,hash_kin=2,hash_kout=2,icache=10,aes_keyload=6  4096:aes_blk=259,aes_wait=777,hash_blk=60,hash_fin1=2,hash_kin=2,hash_kout=2,icache=10,aes_keyload=6
+  anim-sha3b8-h5      dec 32:aes_blk=5,aes_prep=4,aes_wait=15,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=5  64:aes_blk=7,aes_prep=4,aes_wait=21,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6  256:aes_blk=19,aes_prep=4,aes_wait=57,hash_blk=2,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6  512:aes_blk=35,aes_prep=4,aes_wait=105,hash_blk=6,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6  1024:aes_blk=67,aes_prep=4,aes_wait=201,hash_blk=14,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6  4096:aes_blk=259,aes_prep=4,aes_wait=777,hash_blk=60,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6
+  xts256-h5           enc 32:aes_blk=3,aes_wait=9,aes_keyload=2  64:aes_blk=5,aes_wait=15,aes_keyload=2  256:aes_blk=17,aes_wait=51,aes_keyload=2  512:aes_blk=33,aes_wait=99,aes_keyload=2  1024:aes_blk=65,aes_wait=195,aes_keyload=2  4096:aes_blk=257,aes_wait=771,aes_keyload=2
+  xts256-h5           dec 32:aes_blk=3,aes_prep=1,aes_wait=9,aes_keyload=2  64:aes_blk=5,aes_prep=1,aes_wait=15,aes_keyload=2  256:aes_blk=17,aes_prep=1,aes_wait=51,aes_keyload=2  512:aes_blk=33,aes_prep=1,aes_wait=99,aes_keyload=2  1024:aes_blk=65,aes_prep=1,aes_wait=195,aes_keyload=2  4096:aes_blk=257,aes_prep=1,aes_wait=771,aes_keyload=2
+  hctr2-256-h5        enc 32:aes_blk=2,aes_wait=6  64:aes_blk=4,aes_wait=12  256:aes_blk=16,aes_wait=48  512:aes_blk=32,aes_wait=96  1024:aes_blk=64,aes_wait=192  4096:aes_blk=256,aes_wait=768
+  hctr2-256-h5        dec 32:aes_blk=2,aes_prep=1,aes_wait=6,aes_keyload=2  64:aes_blk=4,aes_prep=1,aes_wait=12,aes_keyload=2  256:aes_blk=16,aes_prep=1,aes_wait=48,aes_keyload=2  512:aes_blk=32,aes_prep=1,aes_wait=96,aes_keyload=2  1024:aes_blk=64,aes_prep=1,aes_wait=192,aes_keyload=2  4096:aes_blk=256,aes_prep=1,aes_wait=768,aes_keyload=2
+  hctr2-t8-256-h5     enc 32:aes_blk=2,aes_wait=6  64:aes_blk=4,aes_wait=12  256:aes_blk=16,aes_wait=48  512:aes_blk=32,aes_wait=96  1024:aes_blk=64,aes_wait=192  4096:aes_blk=256,aes_wait=768
+  hctr2-t8-256-h5     dec 32:aes_blk=2,aes_prep=1,aes_wait=6,aes_keyload=2  64:aes_blk=4,aes_prep=1,aes_wait=12,aes_keyload=2  256:aes_blk=16,aes_prep=1,aes_wait=48,aes_keyload=2  512:aes_blk=32,aes_prep=1,aes_wait=96,aes_keyload=2  1024:aes_blk=64,aes_prep=1,aes_wait=192,aes_keyload=2  4096:aes_blk=256,aes_prep=1,aes_wait=768,aes_keyload=2
+  anim-sha256-256-h5  enc 32:aes_blk=5,aes_wait=15,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=5  64:aes_blk=7,aes_wait=21,hash_fin1=2,hash_kin=2,hash_kout=2,icache=6,aes_keyload=6  256:aes_blk=19,aes_wait=57,hash_blk=6,hash_fin1=2,hash_kin=2,hash_kout=2,icache=6,aes_keyload=6  512:aes_blk=35,aes_wait=105,hash_blk=14,hash_fin1=2,hash_kin=2,hash_kout=2,icache=6,aes_keyload=6  1024:aes_blk=67,aes_wait=201,hash_blk=30,hash_fin1=2,hash_kin=2,hash_kout=2,icache=6,aes_keyload=6  4096:aes_blk=259,aes_wait=777,hash_blk=126,hash_fin1=2,hash_kin=2,hash_kout=2,icache=6,aes_keyload=6
+  anim-sha256-256-h5  dec 32:aes_blk=5,aes_prep=4,aes_wait=15,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=5  64:aes_blk=7,aes_prep=4,aes_wait=21,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6  256:aes_blk=19,aes_prep=4,aes_wait=57,hash_blk=6,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6  512:aes_blk=35,aes_prep=4,aes_wait=105,hash_blk=14,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6  1024:aes_blk=67,aes_prep=4,aes_wait=201,hash_blk=30,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6  4096:aes_blk=259,aes_prep=4,aes_wait=777,hash_blk=126,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6
+  anim-sha3-256-h5    enc 32:aes_blk=5,aes_wait=15,icache=80,aes_keyload=5  64:aes_blk=7,aes_wait=21,icache=91,aes_keyload=6  256:aes_blk=19,aes_wait=57,icache=76,aes_keyload=6  512:aes_blk=35,aes_wait=105,icache=76,aes_keyload=6  1024:aes_blk=67,aes_wait=201,icache=76,aes_keyload=6  4096:aes_blk=259,aes_wait=777,icache=76,aes_keyload=6
+  anim-sha3-256-h5    dec 32:aes_blk=5,aes_prep=4,aes_wait=15,icache=8,aes_keyload=5  64:aes_blk=7,aes_prep=4,aes_wait=21,icache=23,aes_keyload=6  256:aes_blk=19,aes_prep=4,aes_wait=57,icache=23,aes_keyload=6  512:aes_blk=35,aes_prep=4,aes_wait=105,icache=23,aes_keyload=6  1024:aes_blk=67,aes_prep=4,aes_wait=201,icache=23,aes_keyload=6  4096:aes_blk=259,aes_prep=4,aes_wait=777,icache=23,aes_keyload=6
+  anim-sha3b8-256-h5  enc 32:aes_blk=5,aes_wait=15,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=5  64:aes_blk=7,aes_wait=21,hash_fin1=2,hash_kin=2,hash_kout=2,icache=10,aes_keyload=6  256:aes_blk=19,aes_wait=57,hash_blk=2,hash_fin1=2,hash_kin=2,hash_kout=2,icache=10,aes_keyload=6  512:aes_blk=35,aes_wait=105,hash_blk=6,hash_fin1=2,hash_kin=2,hash_kout=2,icache=10,aes_keyload=6  1024:aes_blk=67,aes_wait=201,hash_blk=14,hash_fin1=2,hash_kin=2,hash_kout=2,icache=10,aes_keyload=6  4096:aes_blk=259,aes_wait=777,hash_blk=60,hash_fin1=2,hash_kin=2,hash_kout=2,icache=10,aes_keyload=6
+  anim-sha3b8-256-h5  dec 32:aes_blk=5,aes_prep=4,aes_wait=15,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=5  64:aes_blk=7,aes_prep=4,aes_wait=21,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6  256:aes_blk=19,aes_prep=4,aes_wait=57,hash_blk=2,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6  512:aes_blk=35,aes_prep=4,aes_wait=105,hash_blk=6,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6  1024:aes_blk=67,aes_prep=4,aes_wait=201,hash_blk=14,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6  4096:aes_blk=259,aes_prep=4,aes_wait=777,hash_blk=60,hash_fin1=2,hash_kin=2,hash_kout=2,aes_keyload=6
+== stm32h553: CPU instructions per byte (exact) and share of hardware time (P=2; STM32H553: cache stalls included) ==
+  xts-h5                  21.0     14.0      8.8      7.9      7.4      7.1   hw share   13%   15%   19%   20%   20%   21%
+  hctr2-h5                93.7     94.1     94.3     94.4     94.4     94.4   hw share    3%    3%    3%    3%    3%    3%
+  hctr2-t4-h5            111.5    115.5    118.6    119.1    119.3    119.5   hw share    2%    2%    2%    2%    2%    2%
+  hctr2-t8-h5             58.9     54.2     50.6     50.0     49.7     49.5   hw share    4%    4%    5%    5%    5%    5%
+  anim-sha256-h5          76.5     47.0     19.6     15.0     12.7     11.0   hw share   21%   20%   22%   23%   24%   25%
+  anim-sha3-h5          1582.7    798.6    295.1    241.3    214.5    188.7   hw share    1%    1%    2%    1%    1%    1%
+  anim-sha3b8-h5          68.8     43.2     18.5     14.4     12.4     10.8   hw share   21%   20%   20%   21%   21%   21%
+  xts256-h5               24.2     15.6      9.2      8.1      7.5      7.1   hw share   16%   19%   24%   25%   26%   27%
+  hctr2-256-h5            93.7     94.1     94.3     94.4     94.4     94.4   hw share    4%    4%    4%    4%    4%    4%
+  hctr2-t8-256-h5         58.9     54.2     50.6     50.0     49.7     49.5   hw share    5%    6%    7%    7%    7%    7%
+  anim-sha256-256-h5      90.4     54.8     21.5     16.0     13.2     11.1   hw share   20%   20%   24%   26%   28%   30%
+  anim-sha3-256-h5      1590.6    803.4    296.3    241.9    214.8    188.8   hw share    1%    2%    2%    2%    2%    2%
+  anim-sha3b8-256-h5      82.8     50.9     20.5     15.4     12.9     11.0   hw share   20%   20%   22%   24%   25%   26%
+== nrf52840: estimated cycles/byte, P=2, central latencies (enc | dec) ==
+  xts-cc                 171.8     91.3     30.9     21.3     16.6     13.0  |    171.8     91.3     30.9     21.3     16.6     13.0
+  hctr2-cc               197.2    155.3    123.9    119.2    116.8    115.1  |    197.8    155.6    124.0    119.2    116.9    115.1
+  hctr2-t4-cc            220.2    184.2    157.2    153.2    151.2    149.7  |    220.8    184.5    157.3    153.2    151.2    149.7
+  hctr2-t8-cc            158.9    112.7     78.0     72.7     70.1     68.1  |    159.5    113.0     78.1     72.8     70.1     68.1
+  anim-sha256-cc         200.3    143.2     47.5     30.4     21.9     15.5  |    202.3    144.1     47.8     30.5     21.9     15.5
+  anim-sha3-cc          2010.6   1048.3    382.7    309.7    273.3    239.0  |   2012.5   1049.2    382.9    309.8    273.3    239.0
+  anim-sha3b8-cc        1995.0   1040.5    380.8    308.7    272.8    238.8  |   1997.0   1041.5    381.0    308.9    272.8    238.8
+  xts                     95.1     76.3     62.1     59.8     58.6     57.7  |     92.5     73.7     59.5     57.2     56.0     55.1
+  hctr2                  165.9    162.8    160.4    160.0    159.8    159.7  |    164.8    162.2    160.3    159.9    159.8    159.7
+  anim-sha256            590.7    325.6    188.8    165.7    154.1    145.5  |    585.5    323.0    188.2    165.4    154.0    145.4
+  anim-sha3             2097.2   1078.8    425.0    353.5    317.7    284.0  |   2092.0   1076.2    424.4    353.1    317.6    283.9
+  anim-sha3b8           2081.6   1071.1    423.1    352.5    317.2    283.8  |   2076.4   1068.5    422.4    352.2    317.1    283.8
+== nrf52840: hardware operations per message, encryption | decryption (exact) ==
+  xts-cc              enc 32:aes_op=2,aes_blk=3  64:aes_op=2,aes_blk=5  256:aes_op=2,aes_blk=17  512:aes_op=3,aes_blk=33  1024:aes_op=5,aes_blk=65  4096:aes_op=17,aes_blk=257
+  xts-cc              dec 32:aes_op=2,aes_blk=3  64:aes_op=2,aes_blk=5  256:aes_op=2,aes_blk=17  512:aes_op=3,aes_blk=33  1024:aes_op=5,aes_blk=65  4096:aes_op=17,aes_blk=257
+  hctr2-cc            enc 32:aes_op=2,aes_blk=2  64:aes_op=2,aes_blk=4  256:aes_op=2,aes_blk=16  512:aes_op=3,aes_blk=32  1024:aes_op=5,aes_blk=64  4096:aes_op=17,aes_blk=256
+  hctr2-cc            dec 32:aes_op=2,aes_blk=2  64:aes_op=2,aes_blk=4  256:aes_op=2,aes_blk=16  512:aes_op=3,aes_blk=32  1024:aes_op=5,aes_blk=64  4096:aes_op=17,aes_blk=256
+  hctr2-t4-cc         enc 32:aes_op=2,aes_blk=2  64:aes_op=2,aes_blk=4  256:aes_op=2,aes_blk=16  512:aes_op=3,aes_blk=32  1024:aes_op=5,aes_blk=64  4096:aes_op=17,aes_blk=256
+  hctr2-t4-cc         dec 32:aes_op=2,aes_blk=2  64:aes_op=2,aes_blk=4  256:aes_op=2,aes_blk=16  512:aes_op=3,aes_blk=32  1024:aes_op=5,aes_blk=64  4096:aes_op=17,aes_blk=256
+  hctr2-t8-cc         enc 32:aes_op=2,aes_blk=2  64:aes_op=2,aes_blk=4  256:aes_op=2,aes_blk=16  512:aes_op=3,aes_blk=32  1024:aes_op=5,aes_blk=64  4096:aes_op=17,aes_blk=256
+  hctr2-t8-cc         dec 32:aes_op=2,aes_blk=2  64:aes_op=2,aes_blk=4  256:aes_op=2,aes_blk=16  512:aes_op=3,aes_blk=32  1024:aes_op=5,aes_blk=64  4096:aes_op=17,aes_blk=256
+  anim-sha256-cc      enc 32:aes_op=5,aes_blk=5,hash_op=4,hash_blk=4  64:aes_op=6,aes_blk=7,hash_op=4,hash_blk=4  256:aes_op=6,aes_blk=19,hash_op=6,hash_blk=10  512:aes_op=7,aes_blk=35,hash_op=6,hash_blk=18  1024:aes_op=9,aes_blk=67,hash_op=6,hash_blk=34  4096:aes_op=21,aes_blk=259,hash_op=6,hash_blk=130
+  anim-sha256-cc      dec 32:aes_op=5,aes_blk=5,hash_op=4,hash_blk=4  64:aes_op=6,aes_blk=7,hash_op=4,hash_blk=4  256:aes_op=6,aes_blk=19,hash_op=6,hash_blk=10  512:aes_op=7,aes_blk=35,hash_op=6,hash_blk=18  1024:aes_op=9,aes_blk=67,hash_op=6,hash_blk=34  4096:aes_op=21,aes_blk=259,hash_op=6,hash_blk=130
+  anim-sha3-cc        enc 32:aes_op=5,aes_blk=5  64:aes_op=6,aes_blk=7  256:aes_op=6,aes_blk=19  512:aes_op=7,aes_blk=35  1024:aes_op=9,aes_blk=67  4096:aes_op=21,aes_blk=259
+  anim-sha3-cc        dec 32:aes_op=5,aes_blk=5  64:aes_op=6,aes_blk=7  256:aes_op=6,aes_blk=19  512:aes_op=7,aes_blk=35  1024:aes_op=9,aes_blk=67  4096:aes_op=21,aes_blk=259
+  anim-sha3b8-cc      enc 32:aes_op=5,aes_blk=5  64:aes_op=6,aes_blk=7  256:aes_op=6,aes_blk=19  512:aes_op=7,aes_blk=35  1024:aes_op=9,aes_blk=67  4096:aes_op=21,aes_blk=259
+  anim-sha3b8-cc      dec 32:aes_op=5,aes_blk=5  64:aes_op=6,aes_blk=7  256:aes_op=6,aes_blk=19  512:aes_op=7,aes_blk=35  1024:aes_op=9,aes_blk=67  4096:aes_op=21,aes_blk=259
+== nrf52840: CPU instructions per byte (exact) and share of hardware time (P=2; STM32H553: cache stalls included) ==
+  xts-cc                 103.8     54.1     16.8     10.8      7.8      5.6   hw share    5%    7%   14%   19%   23%   29%
+  hctr2-cc               134.0    113.2     97.6     95.3     94.1     93.2   hw share    4%    4%    3%    3%    3%    3%
+  hctr2-t4-cc            151.8    134.7    121.8    120.0    119.0    118.3   hw share    3%    3%    3%    3%    3%    3%
+  hctr2-t8-cc             99.2     73.3     53.9     50.9     49.4     48.3   hw share    5%    5%    5%    5%    5%    6%
+  anim-sha256-cc          92.2     71.0     20.6     11.6      7.2      3.8   hw share   23%   18%   27%   35%   44%   57%
+  anim-sha3-cc          1573.5    811.6    296.8    241.4    213.7    187.4   hw share    1%    1%    1%    2%    2%    2%
+  anim-sha3b8-cc        1564.2    807.0    295.7    240.8    213.5    187.3   hw share    1%    1%    1%    2%    2%    2%
+== speed-up HCTR2 / Animagus-SHA256 over P=1..3 x profiles (min..max) ==
+  stm32h553 hctr2-h5      32:0.77..0.93 64:1.21..1.47 256:2.80..3.33 512:3.64..4.26 1024:4.30..4.95 4096:4.97..5.64
+  stm32h553 hctr2-t4-h5   32:0.92..1.07 64:1.51..1.77 256:3.64..4.13 512:4.76..5.31 1024:5.64..6.19 4096:6.55..7.08
+  stm32h553 hctr2-t8-h5   32:0.55..0.63 64:0.81..0.93 256:1.75..1.96 512:2.25..2.47 1024:2.63..2.86 4096:3.03..3.24
+  nrf52840 hctr2-cc      32:0.75..1.13 64:0.86..1.25 256:1.88..3.21 512:2.71..5.00 1024:3.55..7.08 4096:4.69..10.43
+  nrf52840 hctr2-t4-cc   32:0.82..1.26 64:1.02..1.47 256:2.41..4.00 512:3.53..6.30 1024:4.66..8.97 4096:6.09..13.26
+  nrf52840 hctr2-t8-cc   32:0.60..0.90 64:0.65..0.87 256:1.24..1.95 512:1.74..2.94 1024:2.23..4.09 4096:2.86..5.95
+  stm32h553 role code (anim-sha3 / anim-sha3b8) 32:13.29..17.03 64:10.96..13.89 256:9.78..11.84 512:10.37..12.31 1024:10.82..12.65 4096:10.99..12.63
+  stm32h553: Animagus-SHA256 faster than hctr2-h5 at lengths ['64', '256', '512', '1024', '4096']
+  stm32h553: Animagus-SHA256 faster than hctr2-t4-h5 at lengths ['64', '256', '512', '1024', '4096']
+  stm32h553: Animagus-SHA256 faster than hctr2-t8-h5 at lengths ['256', '512', '1024', '4096']
+  nrf52840: Animagus-SHA256 faster than hctr2-cc at lengths ['64', '256', '512', '1024', '4096']
+  nrf52840: Animagus-SHA256 faster than hctr2-t4-cc at lengths ['32', '64', '256', '512', '1024', '4096']
+  nrf52840: Animagus-SHA256 faster than hctr2-t8-cc at lengths ['256', '512', '1024', '4096']
+  claim ok:   stm32h553: Animagus-SHA256 faster than every HCTR2 variant from 256 B, all variants
+  claim ok:   stm32h553: HCTR2 with 8-bit tables faster at 32 B, all variants
+  claim ok:   stm32h553: Animagus-SHA256 slower than AES-XTS at every length (P=2)
+  claim ok:   stm32h553: Animagus-SHA3 (specified encoding) slower than every HCTR2 at every length (P=2)
+  claim ok:   nrf52840: Animagus-SHA256 faster than every HCTR2 variant from 256 B, all variants
+  claim ok:   nrf52840: HCTR2 with 8-bit tables faster at 32 B, all variants
+  claim ok:   nrf52840: Animagus-SHA256 slower than AES-XTS at every length (P=2)
+  claim ok:   nrf52840: Animagus-SHA3 (specified encoding) slower than every HCTR2 at every length (P=2)
+  claim ok:   stm32h553: B8 faster than every HCTR2 variant from 256 B, all variants
+  claim ok:   stm32h553: B8 faster than Animagus-SHA256 at every length (P=2)
+  claim ok:   stm32h553: Animagus-SHA256 faster than HCTR2 ct32 and table4 from the same length (P=2)
+  claim ok:   stm32h553: specified encoding slower than B8 at every length, every variant
+  claim ok:   software: the specified encoding costs 0 to 2% more than B8 (all software rows)
+  claim ok:   stm32h553 AES-256: Animagus-SHA256 faster than HCTR2 table8 from 256 B (P=2)
+  claim ok:   stm32h553: Animagus-SHA256 uses less RAM than HCTR2 with 8-bit tables
+  claim ok:   stm32h553: Animagus-SHA256 needs more stack than every HCTR2
+  claim ok:   nrf52840: Animagus-SHA256 uses less RAM than HCTR2 with 8-bit tables
+  claim ok:   nrf52840: Animagus-SHA256 needs more stack than every HCTR2
+  claim ok:   stm32h553: Animagus-SHA256 flash below HCTR2 ct32, above table4 and table8
+  claim ok:   stm32h553: Animagus encryption loads 6 AES keys per message, 5 with an empty tail
+  claim ok:   stm32h553: Animagus decryption prepares 4 decryption keys per message
+  claim ok:   stm32h553: HCTR2 encryption loads no key (kept), decryption 2 loads, 1 preparation
+  decryption vs encryption stm32h553 Animagus-SHA256: +6.9% +5.2% +3.1% +2.0% +1.2% +0.3%
+  decryption vs encryption nrf52840 Animagus-SHA256: +1.0% +0.7% +0.5% +0.4% +0.3% +0.1%
+  cycles per instruction (model, P=1..3, all modes): 1.18..2.05
+wrote paper/appendix_mcu.tex
+wrote README.md

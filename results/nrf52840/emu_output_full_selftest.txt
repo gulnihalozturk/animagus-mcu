@@ -1,0 +1,37 @@
+[emu] nrf52840 model: Unicorn Cortex-M4 + CLOCK/UARTE0/ECB/CRYPTOCELL/GPIO/DWT; DWT->CYCCNT = executed instructions (+461 per ECB block; CryptoCell profile central: AES 64 + 56/block, SHA-256 64 + 151/block per transfer)
+[emu] LED1 on
+
+=== Animagus, HCTR2, AES-XTS (wide-block modes) on nRF52840-EMU0, Cortex-M4F @ 64 MHz ===
+build Dec 17 2026 12:56:33, gcc 13.2.1 20231009
+Self-tests (all HMAC split points):
+  AES-128/192/256 software, FIPS 197 App. C    ok (3 checks)
+  AES^-1 software, 128-256: FIPS 197, round trips ok (102 checks)
+  AES^-1 constant-time, 128-256: FIPS 197, round trips ok (102 checks)
+  AES^-1 CryptoCell: FIPS 197, round trips     ok (98 checks)
+  AES ECB: FIPS 197, vs software               ok (92 checks)
+  AES CryptoCell: FIPS 197, vs software        ok (92 checks)
+  STM32H5 AES                                  skipped (not on this chip)
+  SHA3-256 / Keccak-f[1600] (both backends)    ok (36 checks)
+  SHA-256 (software x2, CryptoCell)            ok (27 checks)
+  Hashes, HMAC: 90 known answers (+CryptoCell) ok (11970 checks)
+  HMAC on bit strings vs bytes (both hashes)   ok (80 checks)
+  Animagus: known answers, 3 profiles          ok (2244 checks)
+                                               321 answers, 81 with ref. hash + ct AES^-1, 159 on hardware
+  POLYVAL: 96 vectors (ct32, ct64, table4, table8) ok (656 checks)
+  XCTR: 180 official vectors (all AES backends) ok (280 checks)
+  HCTR2: 700 official vectors (all backends)   ok (9800 checks)
+  AES-XTS: 14 known answers (all AES backends) ok (56 checks)
+Self-tests: all passed (25638 checks, 0 failures)
+
+Example (HMAC-SHA3-256, AES-128, 64 bytes, tweak ...07):
+  plaintext : Animagus on a microcontroller: a 64-byte wide block!
+  ciphertext: 1dd8c731ba47e999bd52cb061453478b47d5154e3461c147aa54c152e5327b7f
+              0648d35acd60a26e848a6c7eee2d790338484d4c316661789e0092add412784b
+  decrypted : matches (54716 + 54574 cycles)
+  last plaintext bit flipped: 4 of 4 ciphertext blocks changed
+
+DONE: PASS
+[emu] LED1 off
+[emu] LED2 on
+
+[emu] firmware stopped in platform_halt(status=0); 1,026,875,296 instructions in 38.3 s (26.8 MIPS emulated); 13,310 ECB operations; CryptoCell: 7,729 AES transfers (22,040 blocks, 1,992 decrypting), 14,719 SHA-256 transfers (21,628 blocks); 1,796 UART bytes; LED1 off, LED2 on, LED3 off, LED4 off

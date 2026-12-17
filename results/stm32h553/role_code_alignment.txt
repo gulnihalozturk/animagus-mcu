@@ -1,0 +1,36 @@
+tail bits mod 8 | input bits mod 8 (paper / B8) | SHA-3 hardware (paper / B8) | SHA-2 hardware
+       0        |        2 / 0                  |   no  / yes             | yes
+       1        |        3 / 1                  |   no  / no              | yes
+       2        |        4 / 2                  |   no  / no              | yes
+       3        |        5 / 3                  |   no  / no              | yes
+       4        |        6 / 4                  |   no  / no              | yes
+       5        |        7 / 5                  |   no  / no              | yes
+       6        |        0 / 6                  |   yes / no              | yes
+       7        |        1 / 7                  |   no  / no              | yes
+
+Check against the HASH model (HMAC mode), tail lengths 128..135 bits:
+  tail 128 bits, sha3   : input 258 bits, not whole bytes; model digest != reference
+  tail 128 bits, sha3-b8: input 264 bits, whole bytes; model digest = reference
+  tail 128 bits, sha256 : input 258 bits, not whole bytes; model digest = reference
+  tail 129 bits, sha3   : input 259 bits, not whole bytes; model digest != reference
+  tail 129 bits, sha3-b8: input 265 bits, not whole bytes; model digest != reference
+  tail 129 bits, sha256 : input 259 bits, not whole bytes; model digest = reference
+  tail 130 bits, sha3   : input 260 bits, not whole bytes; model digest != reference
+  tail 130 bits, sha3-b8: input 266 bits, not whole bytes; model digest != reference
+  tail 130 bits, sha256 : input 260 bits, not whole bytes; model digest = reference
+  tail 131 bits, sha3   : input 261 bits, not whole bytes; model digest != reference
+  tail 131 bits, sha3-b8: input 267 bits, not whole bytes; model digest != reference
+  tail 131 bits, sha256 : input 261 bits, not whole bytes; model digest = reference
+  tail 132 bits, sha3   : input 262 bits, not whole bytes; model digest != reference
+  tail 132 bits, sha3-b8: input 268 bits, not whole bytes; model digest != reference
+  tail 132 bits, sha256 : input 262 bits, not whole bytes; model digest = reference
+  tail 133 bits, sha3   : input 263 bits, not whole bytes; model digest != reference
+  tail 133 bits, sha3-b8: input 269 bits, not whole bytes; model digest != reference
+  tail 133 bits, sha256 : input 263 bits, not whole bytes; model digest = reference
+  tail 134 bits, sha3   : input 264 bits, whole bytes; model digest = reference
+  tail 134 bits, sha3-b8: input 270 bits, not whole bytes; model digest != reference
+  tail 134 bits, sha256 : input 264 bits, whole bytes; model digest = reference
+  tail 135 bits, sha3   : input 265 bits, not whole bytes; model digest != reference
+  tail 135 bits, sha3-b8: input 271 bits, not whole bytes; model digest != reference
+  tail 135 bits, sha256 : input 265 bits, not whole bytes; model digest = reference
+all consistent with the table

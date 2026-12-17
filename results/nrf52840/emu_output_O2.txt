@@ -1,0 +1,239 @@
+[emu] nrf52840 model: Unicorn Cortex-M4 + CLOCK/UARTE0/ECB/CRYPTOCELL/GPIO/DWT; DWT->CYCCNT = executed instructions (+461 per ECB block; CryptoCell profile central: AES 64 + 56/block, SHA-256 64 + 151/block per transfer)
+[emu] LED1 on
+
+=== Animagus, HCTR2, AES-XTS (wide-block modes) on nRF52840-EMU0, Cortex-M4F @ 64 MHz ===
+build Dec 17 2026 12:57:15, gcc 13.2.1 20231009
+Self-tests:
+  AES-128/192/256 software, FIPS 197 App. C    ok (3 checks)
+  AES^-1 software, 128-256: FIPS 197, round trips ok (102 checks)
+  AES^-1 constant-time, 128-256: FIPS 197, round trips ok (102 checks)
+  AES^-1 CryptoCell: FIPS 197, round trips     ok (98 checks)
+  AES ECB: FIPS 197, vs software               ok (92 checks)
+  AES CryptoCell: FIPS 197, vs software        ok (92 checks)
+  STM32H5 AES                                  skipped (not on this chip)
+  SHA3-256 / Keccak-f[1600] (both backends)    ok (36 checks)
+  SHA-256 (software x2, CryptoCell)            ok (27 checks)
+  Hashes, HMAC: 90 known answers (+CryptoCell) ok (1125 checks)
+  HMAC on bit strings vs bytes (both hashes)   ok (80 checks)
+  Animagus: known answers, 3 profiles          ok (2244 checks)
+                                               321 answers, 81 with ref. hash + ct AES^-1, 159 on hardware
+  POLYVAL: 96 vectors (ct32, ct64, table4, table8) ok (656 checks)
+  XCTR: 180 official vectors (all AES backends) ok (280 checks)
+  HCTR2: 700 official vectors (all backends)   ok (9800 checks)
+  AES-XTS: 14 known answers (all AES backends) ok (56 checks)
+Self-tests: all passed (14793 checks, 0 failures)
+
+Example (HMAC-SHA3-256, AES-128, 64 bytes, tweak ...07):
+  plaintext : Animagus on a microcontroller: a 64-byte wide block!
+  ciphertext: 1dd8c731ba47e999bd52cb061453478b47d5154e3461c147aa54c152e5327b7f
+              0648d35acd60a26e848a6c7eee2d790338484d4c316661789e0092add412784b
+  decrypted : matches (60092 + 60064 cycles)
+  last plaintext bit flipped: 4 of 4 ciphertext blocks changed
+
+Benchmark: AES-128 (AES-256 where marked), 16-byte tweak, minimum of 1 runs, counter at 64000000 Hz (read overhead 5 cycles subtracted)
+Hardware: ECB peripheral yes, CryptoCell-310 yes, STM32H5 AES no, STM32H5 HASH no
+
+Primitives (AES-128)                              cycles
+  AES key expansion (encryption)                    885
+CSV,prim-aes-setkey,16,885,0
+  AES block encryption, software                    693
+CSV,prim-aes-enc,16,693,0
+  AES key expansion (inverse, table)               3838
+CSV,prim-aes-setkey-dec,16,3838,0
+  AES block decryption, table                       686
+CSV,prim-aes-dec,16,686,0
+  AES key expansion (inverse, constant-time)       8163
+CSV,prim-aes-setkey-dec-ct,16,8163,0
+  AES block decryption, constant-time              6682
+CSV,prim-aes-dec-ct,16,6682,0
+  AES block encryption, ECB peripheral              522
+CSV,prim-aes-ecb,16,522,0
+  AES block encryption, CryptoCell (1 block)        220
+CSV,prim-aes-cc,16,220,0
+  AES CTR, CryptoCell, per block (16 per DMA)       184
+CSV,prim-aes-cc-ctr16,16,184,0
+  AES block decryption, CryptoCell                  220
+CSV,prim-aes-dec-cc,16,220,0
+  SHA-256 compression, CryptoCell (1 block)         359
+CSV,prim-sha256-cc-block,64,359,0
+  SHA-256 compression, CryptoCell (per block of 16)      164
+CSV,prim-sha256-cc-block16,64,164,0
+  Keccak-f[1600], bit-interleaved 32-bit          12228
+CSV,prim-keccak-bi32,200,12228,0
+  Keccak-f[1600], 64-bit reference                15506
+CSV,prim-keccak-ref64,200,15506,0
+  SHA-256 compression, unrolled (per block)        2382
+CSV,prim-sha256-block,64,2382,0
+  SHA-256 compression, reference (per block)       3218
+CSV,prim-sha256-ref-block,64,3218,0
+  POLYVAL ct32 (per 16-byte block)                 1069
+CSV,prim-polyval-ct32,16,1069,0
+  POLYVAL ct64 (per 16-byte block)                 2682
+CSV,prim-polyval-ct64,16,2682,0
+  POLYVAL table4 key setup                          529
+CSV,prim-polyval-t4-setkey,16,529,0
+  POLYVAL table4 (per 16-byte block)                909
+CSV,prim-polyval-t4,16,909,0
+  POLYVAL table8 key setup                         7785
+CSV,prim-polyval-t8-setkey,16,7785,0
+  POLYVAL table8 (per 16-byte block)                364
+CSV,prim-polyval-t8,16,364,0
+
+Encryption, cycles per byte
+  mode                                          32      64     256     512    1024    4096
+  AES-XTS, CryptoCell                        113.2    60.5    21.0    14.8    11.7     9.4
+  HCTR2, POLYVAL ct32, CC AES                174.1   156.5   143.4   141.6   140.7   140.0
+  HCTR2, POLYVAL table4, CC AES              158.2   138.7   124.0   121.9   120.9   120.1
+  HCTR2, POLYVAL table8, CC AES              106.8    78.9    58.0    54.9    53.3    52.1
+  Animagus-SHA3, Keccak sw, CC AES          1755.8   905.6   333.1   271.6   240.9   211.6
+  Animagus-SHA256, CC AES+SHA-256            138.3    96.8    33.6    22.4    16.7    12.5
+  Animagus-SHA3, B8 (measurement)           1746.6   901.0   332.0   271.0   240.6   211.5
+  AES-XTS, software                           74.8    60.7    50.0    48.3    47.4    46.7
+  HCTR2, POLYVAL ct32, software              162.5   170.0   175.7   176.6   177.1   177.4
+  Animagus-SHA3, software                   1829.7   939.1   370.5   309.2   278.6   249.4
+  Animagus-SHA256, software                  466.5   257.5   153.2   135.7   126.9   120.3
+  Animagus-SHA3, B8, software               1820.5   934.4   369.3   308.6   278.3   249.3
+
+Decryption, cycles per byte
+  mode                                          32      64     256     512    1024    4096
+  AES-XTS, CryptoCell                        113.3    60.6    21.0    14.8    11.7     9.4
+  HCTR2, POLYVAL ct32, CC AES                174.1   156.5   143.4   141.6   140.7   140.0
+  HCTR2, POLYVAL table4, CC AES              158.3   138.7   124.0   121.9   120.9   120.1
+  HCTR2, POLYVAL table8, CC AES              106.9    78.9    58.0    54.9    53.3    52.1
+  Animagus-SHA3, Keccak sw, CC AES          1755.8   905.6   333.1   271.6   240.9   211.6
+  Animagus-SHA256, CC AES+SHA-256            138.3    96.8    33.6    22.4    16.7    12.5
+  Animagus-SHA3, B8 (measurement)           1746.6   901.0   332.0   271.0   240.6   211.5
+  AES-XTS, software                           74.5    60.3    49.7    47.9    47.0    46.3
+  HCTR2, POLYVAL ct32, software              162.3   170.0   175.7   176.6   177.1   177.4
+  Animagus-SHA3, software                   1828.9   938.6   370.4   309.2   278.6   249.4
+  Animagus-SHA256, software                  465.7   257.0   153.1   135.6   126.8   120.3
+  Animagus-SHA3, B8, software               1819.6   934.0   369.2   308.6   278.3   249.3
+
+Key setup and memory
+  mode                                      setup cyc    ctx B  stk set  stk enc
+  AES-XTS, CryptoCell                             166     1032       48      504
+  HCTR2, POLYVAL ct32, CC AES                    2978     4932      500      628
+  HCTR2, POLYVAL table4, CC AES                  3077     4932      500      628
+  HCTR2, POLYVAL table8, CC AES                  9237     4932      500      628
+  Animagus-SHA3, Keccak sw, CC AES             196880     2480     1848     1320
+  Animagus-SHA256, CC AES+SHA-256               14334     2480     1168      832
+  Animagus-SHA3, B8 (measurement)              196877     2480     1848     1408
+  AES-XTS, software                              5629     1032      344      496
+  HCTR2, POLYVAL ct32, software                  8548     4932      500      628
+  Animagus-SHA3, software                      207798     2480     1848     1320
+  Animagus-SHA256, software                     53742     2480     1444     1108
+  Animagus-SHA3, B8, software                  207795     2480     1848     1408
+CSV,xts-cc,32,3621,3624
+CSV,xts-cc,64,3873,3876
+CSV,xts-cc,256,5385,5388
+CSV,xts-cc,512,7596,7599
+CSV,xts-cc,1024,12018,12021
+CSV,xts-cc,4096,38550,38553
+CSV,xts-cc,setup,166,0
+CSV,xts-cc,ctx,1032,0
+CSV,xts-cc,stack,48,504
+CSV,hctr2-cc,32,5570,5571
+CSV,hctr2-cc,64,10018,10019
+CSV,hctr2-cc,256,36706,36707
+CSV,hctr2-cc,512,72482,72483
+CSV,hctr2-cc,1024,144034,144035
+CSV,hctr2-cc,4096,573346,573347
+CSV,hctr2-cc,setup,2978,0
+CSV,hctr2-cc,ctx,4932,0
+CSV,hctr2-cc,stack,500,628
+CSV,hctr2-t4-cc,32,5063,5064
+CSV,hctr2-t4-cc,64,8875,8876
+CSV,hctr2-t4-cc,256,31747,31748
+CSV,hctr2-t4-cc,512,62435,62436
+CSV,hctr2-t4-cc,1024,123811,123812
+CSV,hctr2-t4-cc,4096,492067,492068
+CSV,hctr2-t4-cc,setup,3077,0
+CSV,hctr2-t4-cc,ctx,4932,0
+CSV,hctr2-t4-cc,stack,500,628
+CSV,hctr2-t8-cc,32,3419,3420
+CSV,hctr2-t8-cc,64,5051,5052
+CSV,hctr2-t8-cc,256,14843,14844
+CSV,hctr2-t8-cc,512,28091,28092
+CSV,hctr2-t8-cc,1024,54587,54588
+CSV,hctr2-t8-cc,4096,213563,213564
+CSV,hctr2-t8-cc,setup,9237,0
+CSV,hctr2-t8-cc,ctx,4932,0
+CSV,hctr2-t8-cc,stack,500,628
+CSV,anim-sha3-cc,32,56186,56187
+CSV,anim-sha3-cc,64,57957,57958
+CSV,anim-sha3-cc,256,85279,85280
+CSV,anim-sha3-cc,512,139072,139073
+CSV,anim-sha3-cc,1024,246682,246683
+CSV,anim-sha3-cc,4096,866744,866745
+CSV,anim-sha3-cc,setup,196880,0
+CSV,anim-sha3-cc,ctx,2480,0
+CSV,anim-sha3-cc,stack,1848,1320
+CSV,anim-sha256-cc,32,4424,4425
+CSV,anim-sha256-cc,64,6195,6196
+CSV,anim-sha256-cc,256,8605,8606
+CSV,anim-sha256-cc,512,11450,11451
+CSV,anim-sha256-cc,1024,17140,17141
+CSV,anim-sha256-cc,4096,51280,51281
+CSV,anim-sha256-cc,setup,14334,0
+CSV,anim-sha256-cc,ctx,2480,0
+CSV,anim-sha256-cc,stack,1168,832
+CSV,anim-sha3b8-cc,32,55890,55891
+CSV,anim-sha3b8-cc,64,57661,57662
+CSV,anim-sha3b8-cc,256,84983,84984
+CSV,anim-sha3b8-cc,512,138776,138777
+CSV,anim-sha3b8-cc,1024,246386,246387
+CSV,anim-sha3b8-cc,4096,866332,866333
+CSV,anim-sha3b8-cc,setup,196877,0
+CSV,anim-sha3b8-cc,ctx,2480,0
+CSV,anim-sha3b8-cc,stack,1848,1408
+CSV,xts,32,2395,2383
+CSV,xts,64,3883,3859
+CSV,xts,256,12811,12715
+CSV,xts,512,24715,24523
+CSV,xts,1024,48523,48139
+CSV,xts,4096,191371,189835
+CSV,xts,setup,5629,0
+CSV,xts,ctx,1032,0
+CSV,xts,stack,344,496
+CSV,hctr2,32,5201,5195
+CSV,hctr2,64,10883,10877
+CSV,hctr2,256,44975,44969
+CSV,hctr2,512,90431,90425
+CSV,hctr2,1024,181343,181337
+CSV,hctr2,4096,726815,726809
+CSV,hctr2,setup,8548,0
+CSV,hctr2,ctx,4932,0
+CSV,hctr2,stack,500,628
+CSV,anim-sha3,32,58551,58524
+CSV,anim-sha3,64,60100,60073
+CSV,anim-sha3,256,94838,94811
+CSV,anim-sha3,512,158322,158295
+CSV,anim-sha3,1024,285314,285287
+CSV,anim-sha3,4096,1021668,1021641
+CSV,anim-sha3,setup,207798,0
+CSV,anim-sha3,ctx,2480,0
+CSV,anim-sha3,stack,1848,1320
+CSV,anim-sha256,32,14929,14902
+CSV,anim-sha256,64,16478,16451
+CSV,anim-sha256,256,39222,39195
+CSV,anim-sha256,512,69454,69427
+CSV,anim-sha256,1024,129918,129891
+CSV,anim-sha256,4096,492702,492675
+CSV,anim-sha256,setup,53742,0
+CSV,anim-sha256,ctx,2480,0
+CSV,anim-sha256,stack,1444,1108
+CSV,anim-sha3b8,32,58255,58228
+CSV,anim-sha3b8,64,59804,59777
+CSV,anim-sha3b8,256,94542,94515
+CSV,anim-sha3b8,512,158026,157999
+CSV,anim-sha3b8,1024,285018,284991
+CSV,anim-sha3b8,4096,1021256,1021229
+CSV,anim-sha3b8,setup,207795,0
+CSV,anim-sha3b8,ctx,2480,0
+CSV,anim-sha3b8,stack,1848,1408
+
+DONE: PASS
+[emu] LED1 off
+[emu] LED2 on
+
+[emu] firmware stopped in platform_halt(status=0); 679,866,502 instructions in 22.3 s (30.5 MIPS emulated); 13,311 ECB operations; CryptoCell: 8,584 AES transfers (31,036 blocks, 2,139 decrypting), 2,911 SHA-256 transfers (4,950 blocks); 10,899 UART bytes; LED1 off, LED2 on, LED3 off, LED4 off
