@@ -173,7 +173,16 @@ hardware part. The CPU part converts the executed instructions into cycles
 with the instruction timings of the Cortex-M4 Technical Reference
 Manual~\cite{armCortexM4TRM}, with a pipeline refill of $P = 1$, 2 or 3
 cycles per taken branch; this gives between <<cpi_min>> and <<cpi_max>>
-cycles per instruction for the modes of Table~\ref{tab:mcu-speed}. Arm does
+cycles per instruction for the modes of Table~\ref{tab:mcu-speed}. A load or store that
+directly follows a load costs one cycle less, unless its address depends on
+the loaded value. We simplify the manual in two places: we do not charge the
+extra cycle for an address computed by the preceding instruction, and we count
+a store with an immediate offset as two cycles instead of one unless it
+follows a load. With both rules applied, the times in
+Tables~\ref{tab:mcu-speed} and~\ref{tab:mcu-dec} change by between
+$<<full_min>>\%$ and $<<full_max>>\%$, and Animagus with HMAC-SHA-256 remains
+faster than every HCTR2 variant at the tabulated lengths from 256 bytes on
+under every combination of $P$ and latency profile. Arm does
 not publish instruction timings for the Cortex-M33, whose pipeline also has
 three stages, and we use the same model for it. On the STM32H553, the CPU
 part also includes the stalls of the 8~KiB instruction cache (two-way, 16-byte
@@ -243,7 +252,7 @@ The B8 variant, whose core hash inputs run on the SHA-3 hardware, needs
 <<h_b8_4096>> and <<h_b8_32>> cycles per byte: the specified encoding is
 <<h_role_cmin>> to <<h_role_cmax>> times as slow at the tabulated lengths
 (Table~\ref{tab:mcu-role}), and at least <<h_role_min>> times under every
-timing assumption. In software, the specified encoding costs at most
+timing assumption we considered. In software, the specified encoding costs at most
 <<swrole_pct>>\% more than B8 on both chips, for assembling the shifted
 tweak bits. B8 would be the fastest instantiation on
 this chip: Animagus with HMAC-SHA-256 takes <<h_b8_vs_sha256_4096>> times its

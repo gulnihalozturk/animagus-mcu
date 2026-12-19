@@ -174,7 +174,16 @@ hardware part. The CPU part converts the executed instructions into cycles
 with the instruction timings of the Cortex-M4 Technical Reference
 Manual~\cite{armCortexM4TRM}, with a pipeline refill of $P = 1$, 2 or 3
 cycles per taken branch; this gives between 1.18 and 2.05
-cycles per instruction for the modes of Table~\ref{tab:mcu-speed}. Arm does
+cycles per instruction for the modes of Table~\ref{tab:mcu-speed}. A load or store that
+directly follows a load costs one cycle less, unless its address depends on
+the loaded value. We simplify the manual in two places: we do not charge the
+extra cycle for an address computed by the preceding instruction, and we count
+a store with an immediate offset as two cycles instead of one unless it
+follows a load. With both rules applied, the times in
+Tables~\ref{tab:mcu-speed} and~\ref{tab:mcu-dec} change by between
+$-10.4\%$ and $+2.3\%$, and Animagus with HMAC-SHA-256 remains
+faster than every HCTR2 variant at the tabulated lengths from 256 bytes on
+under every combination of $P$ and latency profile. Arm does
 not publish instruction timings for the Cortex-M33, whose pipeline also has
 three stages, and we use the same model for it. On the STM32H553, the CPU
 part also includes the stalls of the 8~KiB instruction cache (two-way, 16-byte
@@ -245,30 +254,30 @@ CryptoCell: per 64-byte SHA-256 block & 64 & 151 & 302 \\
 Mode & 32 & 64 & 256 & 512 & 1024 & 4096 \\
 \hline\hline
 \multicolumn{7}{l}{\emph{STM32H553, AES-128: AES and HASH peripherals}} \\
-AES-XTS$^\dagger$                                & 40.0 & 28.2 & 19.3 & 17.8 & 17.1 & 16.5 \\
+AES-XTS$^\dagger$                                & 40.1 & 28.2 & 19.3 & 17.8 & 17.1 & 16.5 \\
 HCTR2, constant-time POLYVAL                     & 130 & 124 & 119 & 118 & 118 & 118 \\
 HCTR2, 4-bit POLYVAL tables                      & 152 & 152 & 151 & 151 & 151 & 151 \\
 HCTR2, 8-bit POLYVAL tables                      & 91.1 & 80.3 & 72.1 & 70.8 & 70.1 & 69.6 \\
-Animagus (HMAC-SHA-256)                          & 158 & 94.8 & 39.7 & 30.5 & 25.9 & 22.4 \\
+Animagus (HMAC-SHA-256)                          & 158 & 95.1 & 39.7 & 30.5 & 25.9 & 22.4 \\
 Animagus (HMAC-SHA3-256)                         & 2062 & 1045 & 386 & 314 & 279 & 245 \\
-Animagus (HMAC-SHA3-256), B8$^\ast$              & 143 & 87.9 & 36.7 & 28.4 & 24.2 & 21.0 \\
+Animagus (HMAC-SHA3-256), B8$^\ast$              & 144 & 88.2 & 36.8 & 28.4 & 24.2 & 21.0 \\
 \hline
 \multicolumn{7}{l}{\emph{STM32H553, AES-256: AES and HASH peripherals}} \\
-AES-XTS$^\dagger$                                & 46.7 & 32.3 & 21.5 & 19.7 & 18.8 & 18.2 \\
+AES-XTS$^\dagger$                                & 46.9 & 32.4 & 21.6 & 19.7 & 18.8 & 18.2 \\
 HCTR2, constant-time POLYVAL                     & 132 & 125 & 121 & 120 & 119 & 119 \\
 HCTR2, 8-bit POLYVAL tables                      & 92.8 & 81.8 & 73.7 & 72.3 & 71.6 & 71.1 \\
-Animagus (HMAC-SHA-256)                          & 181 & 108 & 44.1 & 33.5 & 28.1 & 24.1 \\
-Animagus (HMAC-SHA3-256)                         & 2076 & 1054 & 389 & 317 & 281 & 246 \\
-Animagus (HMAC-SHA3-256), B8$^\ast$              & 166 & 101 & 41.2 & 31.4 & 26.4 & 22.7 \\
+Animagus (HMAC-SHA-256)                          & 182 & 109 & 44.2 & 33.5 & 28.1 & 24.1 \\
+Animagus (HMAC-SHA3-256)                         & 2077 & 1054 & 389 & 317 & 281 & 246 \\
+Animagus (HMAC-SHA3-256), B8$^\ast$              & 167 & 102 & 41.3 & 31.4 & 26.5 & 22.7 \\
 \hline
 \multicolumn{7}{l}{\emph{nRF52840, AES-128: AES and SHA-256 on the CryptoCell-310}} \\
-AES-XTS$^\dagger$                                & 172 & 91.3 & 30.9 & 21.3 & 16.6 & 13.0 \\
+AES-XTS$^\dagger$                                & 172 & 91.3 & 30.9 & 21.4 & 16.6 & 13.0 \\
 HCTR2, constant-time POLYVAL                     & 197 & 155 & 124 & 119 & 117 & 115 \\
 HCTR2, 4-bit POLYVAL tables                      & 220 & 184 & 157 & 153 & 151 & 150 \\
 HCTR2, 8-bit POLYVAL tables                      & 159 & 113 & 78.0 & 72.7 & 70.1 & 68.1 \\
-Animagus (HMAC-SHA-256)                          & 200 & 143 & 47.5 & 30.4 & 21.9 & 15.5 \\
+Animagus (HMAC-SHA-256)                          & 201 & 143 & 47.6 & 30.5 & 21.9 & 15.5 \\
 Animagus (HMAC-SHA3-256)                         & 2011 & 1048 & 383 & 310 & 273 & 239 \\
-Animagus (HMAC-SHA3-256), B8$^\ast$              & 1995 & 1040 & 381 & 309 & 273 & 239 \\
+Animagus (HMAC-SHA3-256), B8$^\ast$              & 1995 & 1041 & 381 & 309 & 273 & 239 \\
 \hline
 \multicolumn{7}{l}{\emph{Software only, AES-128 (STM32H553 build)}} \\
 AES-XTS$^\dagger$                                & 97.0 & 78.0 & 63.6 & 61.3 & 60.1 & 59.2 \\
@@ -285,7 +294,7 @@ Animagus (HMAC-SHA3-256), B8$^\ast$              & 2123 & 1094 & 432 & 360 & 324
 \paragraph{STM32H553: AES and HMAC in hardware.}
 With AES on the AES peripheral and HMAC-SHA-256 on the HASH peripheral,
 Animagus needs 22.4 cycles per byte for 4096-byte messages
-(367~$\mu$s at 250~MHz, 11.1~MB/s), and
+(368~$\mu$s at 250~MHz, 11.1~MB/s), and
 1.4 times the time of AES-XTS. HCTR2 also computes its AES
 calls in hardware, but POLYVAL remains on the CPU, where it accounts for
 91\%, 93\% and
@@ -318,10 +327,10 @@ With HMAC-SHA3-256 in the specified encoding, the core hashes run in
 software and Animagus needs 245 cycles per byte at 4096 bytes and
 2062 at 32 bytes, slower than every HCTR2 variant at every length.
 The B8 variant, whose core hash inputs run on the SHA-3 hardware, needs
-21.0 and 143 cycles per byte: the specified encoding is
-10.5 to 14.4 times as slow at the tabulated lengths
-(Table~\ref{tab:mcu-role}), and at least 9.78 times under every
-timing assumption. In software, the specified encoding costs at most
+21.0 and 144 cycles per byte: the specified encoding is
+10.5 to 14.3 times as slow at the tabulated lengths
+(Table~\ref{tab:mcu-role}), and at least 9.76 times under every
+timing assumption we considered. In software, the specified encoding costs at most
 1.4\% more than B8 on both chips, for assembling the shifted
 tweak bits. B8 would be the fastest instantiation on
 this chip: Animagus with HMAC-SHA-256 takes 1.07 times its
@@ -329,7 +338,7 @@ time at 4096 bytes, since a SHA3-256 block covers 136 bytes in 58 cycles and a
 SHA2-256 block 64 bytes in 66 cycles. Key setup takes 198~$\mu$s with the
 specified encoding, whose key derivation runs on the SHA-3 hardware but which
 still prepares the software HMAC states of the core hash, against
-69.9~$\mu$s for B8 and
+70.0~$\mu$s for B8 and
 1.00~ms entirely in software.
 
 \begin{table}[!hbt]
@@ -344,8 +353,8 @@ still prepares the software HMAC states of the core hash, against
  & \multicolumn{6}{c}{Message length (bytes)} \\
 Configuration & 32 & 64 & 256 & 512 & 1024 & 4096 \\
 \hline\hline
-STM32H553, peripherals               & 14.39 & 11.89 & 10.51 & 11.08 & 11.51 & 11.64 \\
-STM32H553, peripherals, AES-256      & 12.48 & 10.41 & 9.45 & 10.10 & 10.61 & 10.84 \\
+STM32H553, peripherals               & 14.33 & 11.85 & 10.48 & 11.06 & 11.50 & 11.63 \\
+STM32H553, peripherals, AES-256      & 12.42 & 10.37 & 9.42 & 10.08 & 10.60 & 10.84 \\
 STM32H553, software only             & 1.01 & 1.01 & 1.01 & 1.00 & 1.00 & 1.00 \\
 nRF52840, CryptoCell AES             & 1.01 & 1.01 & 1.01 & 1.00 & 1.00 & 1.00 \\
 \hline
@@ -355,12 +364,12 @@ nRF52840, CryptoCell AES             & 1.01 & 1.01 & 1.01 & 1.00 & 1.00 & 1.00 \
 \paragraph{nRF52840: AES and SHA-256 in hardware.}
 With both AES and SHA-256 on the CryptoCell, Animagus with HMAC-SHA-256 needs
 15.5 cycles per byte for 4096-byte messages
-(990~$\mu$s at 64~MHz), 1.2 times the time of
+(991~$\mu$s at 64~MHz), 1.2 times the time of
 AES-XTS. HCTR2 needs 115, 150 and
 68.1 cycles per byte with the constant-time, 4-bit and 8-bit
 POLYVAL, so that Animagus is 7.4,
 9.7 and 4.4 times as fast at 4096
-bytes. At 32 bytes, Animagus needs 200 cycles per byte against
+bytes. At 32 bytes, Animagus needs 201 cycles per byte against
 197 and 159 for HCTR2 with the constant-time and 8-bit
 POLYVAL; it is faster than HCTR2 with the constant-time POLYVAL from
 64 bytes on, with 4-bit tables from 32 bytes on,
@@ -382,14 +391,14 @@ the same (239).
 POLYVAL of HCTR2 & 32 & 64 & 256 & 512 & 1024 & 4096 \\
 \hline\hline
 \multicolumn{7}{l}{\emph{STM32H553 (AES and HASH peripherals)}} \\
-Constant-time        & 0.77--0.93 & 1.20--1.48 & 2.79--3.33 & 3.64--4.26 & 4.29--4.95 & 4.97--5.65 \\
-4-bit tables         & 0.91--1.08 & 1.50--1.78 & 3.63--4.14 & 4.76--5.32 & 5.64--6.20 & 6.54--7.08 \\
-8-bit tables         & 0.55--0.64 & 0.80--0.93 & 1.74--1.96 & 2.24--2.48 & 2.63--2.86 & 3.03--3.25 \\
+Constant-time        & 0.76--0.93 & 1.20--1.47 & 2.79--3.33 & 3.63--4.25 & 4.29--4.95 & 4.97--5.65 \\
+4-bit tables         & 0.91--1.07 & 1.50--1.77 & 3.62--4.13 & 4.75--5.31 & 5.63--6.19 & 6.54--7.08 \\
+8-bit tables         & 0.55--0.64 & 0.80--0.93 & 1.74--1.96 & 2.24--2.47 & 2.63--2.86 & 3.03--3.25 \\
 \hline
 \multicolumn{7}{l}{\emph{nRF52840 (CryptoCell-310)}} \\
-Constant-time        & 0.74--1.14 & 0.85--1.25 & 1.87--3.22 & 2.70--5.01 & 3.54--7.09 & 4.68--10.43 \\
-4-bit tables         & 0.82--1.26 & 1.01--1.47 & 2.40--4.00 & 3.52--6.30 & 4.65--8.97 & 6.09--13.27 \\
-8-bit tables         & 0.60--0.90 & 0.64--0.88 & 1.24--1.95 & 1.73--2.95 & 2.22--4.10 & 2.85--5.95 \\
+Constant-time        & 0.74--1.13 & 0.85--1.25 & 1.87--3.21 & 2.70--5.00 & 3.54--7.08 & 4.68--10.43 \\
+4-bit tables         & 0.82--1.26 & 1.01--1.47 & 2.40--4.00 & 3.52--6.29 & 4.65--8.96 & 6.09--13.26 \\
+8-bit tables         & 0.60--0.90 & 0.64--0.88 & 1.23--1.95 & 1.73--2.94 & 2.22--4.09 & 2.85--5.95 \\
 \hline
 \end{tabular}
 \end{table}
@@ -421,30 +430,30 @@ nRF52840 (Table~\ref{tab:mcu-dec}).
 Mode & 32 & 64 & 256 & 512 & 1024 & 4096 \\
 \hline\hline
 \multicolumn{7}{l}{\emph{STM32H553, AES-128: AES and HASH peripherals}} \\
-AES-XTS$^\dagger$                                & 43.2 & 30.2 & 20.4 & 18.8 & 18.0 & 17.4 \\
+AES-XTS$^\dagger$                                & 43.3 & 30.2 & 20.4 & 18.8 & 18.0 & 17.4 \\
 HCTR2, constant-time POLYVAL                     & 140 & 129 & 120 & 119 & 118 & 118 \\
 HCTR2, 4-bit POLYVAL tables                      & 162 & 157 & 152 & 152 & 151 & 151 \\
-HCTR2, 8-bit POLYVAL tables                      & 101 & 85.1 & 73.4 & 71.4 & 70.4 & 69.7 \\
-Animagus (HMAC-SHA-256)                          & 169 & 99.7 & 40.9 & 31.1 & 26.2 & 22.5 \\
+HCTR2, 8-bit POLYVAL tables                      & 101 & 85.2 & 73.4 & 71.4 & 70.4 & 69.7 \\
+Animagus (HMAC-SHA-256)                          & 169 & 100 & 41.0 & 31.1 & 26.2 & 22.5 \\
 Animagus (HMAC-SHA3-256)                         & 2059 & 1044 & 386 & 314 & 279 & 245 \\
-Animagus (HMAC-SHA3-256), B8$^\ast$              & 154 & 92.4 & 37.9 & 28.9 & 24.5 & 21.1 \\
+Animagus (HMAC-SHA3-256), B8$^\ast$              & 155 & 92.7 & 37.9 & 29.0 & 24.5 & 21.1 \\
 \hline
 \multicolumn{7}{l}{\emph{STM32H553, AES-256: AES and HASH peripherals}} \\
-AES-XTS$^\dagger$                                & 50.6 & 34.7 & 22.8 & 20.8 & 19.8 & 19.1 \\
-HCTR2, constant-time POLYVAL                     & 146 & 133 & 122 & 121 & 120 & 119 \\
-HCTR2, 8-bit POLYVAL tables                      & 107 & 89.2 & 75.5 & 73.2 & 72.1 & 71.2 \\
-Animagus (HMAC-SHA-256)                          & 195 & 115 & 45.7 & 34.3 & 28.5 & 24.2 \\
+AES-XTS$^\dagger$                                & 50.8 & 34.8 & 22.8 & 20.8 & 19.8 & 19.1 \\
+HCTR2, constant-time POLYVAL                     & 147 & 133 & 122 & 121 & 120 & 119 \\
+HCTR2, 8-bit POLYVAL tables                      & 108 & 89.2 & 75.5 & 73.2 & 72.1 & 71.2 \\
+Animagus (HMAC-SHA-256)                          & 196 & 115 & 45.8 & 34.3 & 28.5 & 24.2 \\
 Animagus (HMAC-SHA3-256)                         & 2077 & 1055 & 390 & 317 & 281 & 246 \\
-Animagus (HMAC-SHA3-256), B8$^\ast$              & 180 & 107 & 42.7 & 32.1 & 26.8 & 22.8 \\
+Animagus (HMAC-SHA3-256), B8$^\ast$              & 181 & 108 & 42.8 & 32.2 & 26.8 & 22.8 \\
 \hline
 \multicolumn{7}{l}{\emph{nRF52840, AES-128: AES and SHA-256 on the CryptoCell-310}} \\
-AES-XTS$^\dagger$                                & 172 & 91.3 & 30.9 & 21.3 & 16.6 & 13.0 \\
+AES-XTS$^\dagger$                                & 172 & 91.3 & 30.9 & 21.4 & 16.6 & 13.0 \\
 HCTR2, constant-time POLYVAL                     & 198 & 156 & 124 & 119 & 117 & 115 \\
 HCTR2, 4-bit POLYVAL tables                      & 221 & 185 & 157 & 153 & 151 & 150 \\
 HCTR2, 8-bit POLYVAL tables                      & 160 & 113 & 78.1 & 72.8 & 70.1 & 68.1 \\
-Animagus (HMAC-SHA-256)                          & 202 & 144 & 47.8 & 30.5 & 21.9 & 15.5 \\
+Animagus (HMAC-SHA-256)                          & 203 & 144 & 47.8 & 30.6 & 22.0 & 15.5 \\
 Animagus (HMAC-SHA3-256)                         & 2013 & 1049 & 383 & 310 & 273 & 239 \\
-Animagus (HMAC-SHA3-256), B8$^\ast$              & 1997 & 1041 & 381 & 309 & 273 & 239 \\
+Animagus (HMAC-SHA3-256), B8$^\ast$              & 1997 & 1042 & 381 & 309 & 273 & 239 \\
 \hline
 \multicolumn{7}{l}{\emph{Software only, AES-128 (STM32H553 build)}} \\
 AES-XTS$^\dagger$                                & 94.5 & 75.4 & 61.1 & 58.7 & 57.5 & 56.6 \\
@@ -470,20 +479,20 @@ Animagus (HMAC-SHA3-256), B8$^\ast$              & 2118 & 1092 & 432 & 360 & 324
 Mode & Flash & Static & Context & Stack & RAM & Key setup \\
 \hline\hline
 \multicolumn{7}{l}{\emph{STM32H553: AES and HASH peripherals}} \\
-AES-XTS$^\dagger$                                & 1{,}300 & 8 & 132 & 124 & 264 & 2.39 \\
+AES-XTS$^\dagger$                                & 1{,}300 & 8 & 132 & 124 & 264 & 2.40 \\
 HCTR2, constant-time POLYVAL                     & 5{,}256 & 8 & 300 & 472 & 780 & 13.6 \\
 HCTR2, 4-bit POLYVAL tables                      & 2{,}812 & 8 & 412 & 292 & 712 & 17.1 \\
 HCTR2, 8-bit POLYVAL tables                      & 3{,}308 & 8 & 4{,}252 & 292 & 4{,}552 & 56.3 \\
-Animagus (HMAC-SHA-256)                          & 4{,}500 & 8 & 340 & 476 & 824 & 44.5 \\
+Animagus (HMAC-SHA-256)                          & 4{,}500 & 8 & 340 & 476 & 824 & 44.6 \\
 Animagus (HMAC-SHA3-256)                         & 9{,}396 & 8 & 680 & 1{,}476 & 2{,}164 & 192 \\
-Animagus (HMAC-SHA3-256), B8$^\ast$              & 4{,}508 & 8 & 680 & 856 & 1{,}544 & 64.8 \\
+Animagus (HMAC-SHA3-256), B8$^\ast$              & 4{,}508 & 8 & 680 & 856 & 1{,}544 & 64.9 \\
 \hline
 \multicolumn{7}{l}{\emph{nRF52840: AES and SHA-256 on the CryptoCell-310}} \\
 AES-XTS$^\dagger$                                & 1{,}948 & 516 & 72 & 448 & 1{,}036 & 3.78 \\
 HCTR2, constant-time POLYVAL                     & 5{,}308 & 516 & 260 & 472 & 1{,}248 & 49.8 \\
 HCTR2, 4-bit POLYVAL tables                      & 2{,}864 & 516 & 372 & 320 & 1{,}208 & 64.1 \\
 HCTR2, 8-bit POLYVAL tables                      & 3{,}360 & 516 & 4{,}212 & 320 & 5{,}048 & 218 \\
-Animagus (HMAC-SHA-256)                          & 4{,}912 & 516 & 216 & 816 & 1{,}548 & 269 \\
+Animagus (HMAC-SHA-256)                          & 4{,}912 & 516 & 216 & 816 & 1{,}548 & 270 \\
 Animagus (HMAC-SHA3-256)                         & 8{,}124 & 516 & 560 & 1{,}812 & 2{,}888 & 3{,}523 \\
 \hline
 \multicolumn{7}{l}{\emph{Software only (STM32H553 build)}} \\
@@ -517,8 +526,8 @@ of RAM. On the nRF52840, Animagus with HMAC-SHA-256 needs
 bytes of RAM, against 5{,}308 and 1{,}248 for
 HCTR2 with the constant-time POLYVAL and 3{,}360 and
 5{,}048 with 8-bit tables. Key setup takes
-44.5~$\mu$s for Animagus with HMAC-SHA-256 on the
-STM32H553 and 269~$\mu$s on the nRF52840, against
+44.6~$\mu$s for Animagus with HMAC-SHA-256 on the
+STM32H553 and 270~$\mu$s on the nRF52840, against
 13.6 and 49.8~$\mu$s for HCTR2
 with the constant-time POLYVAL; with HMAC-SHA3-256 and the key derivation in
 software it takes 3.5~ms on the nRF52840.
@@ -537,7 +546,7 @@ With HMAC-SHA3-256, Animagus is slower than HCTR2 on both chips: the nRF52840
 has no SHA-3 hardware, and the SHA-3 hardware of the STM32H553 hashes whole
 bytes only, which excludes the core hash inputs with their two-bit role
 codes; with role codes of one byte, the same hardware would make this
-instantiation 10.5 to 14.4 times faster and the fastest
+instantiation 10.5 to 14.3 times faster and the fastest
 on this chip. Code size, RAM and operation counts are exact; the cycle counts
 are estimates, and the hardware backends have run against models of the
 peripherals only: confirming both on boards remains to be done.

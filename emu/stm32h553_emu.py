@@ -60,12 +60,13 @@ ICACHE_MISS = {"fast": 0, "central": 6, "slow": 12}
 
 class Stm32h553:
     def __init__(self, elf_path, max_instructions, cycle_model=None, prof=None,
-                 icache_miss=6):
+                 icache_miss=6, full_rules=False):
         self.uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
         self.uc.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_M33)
         self.cs = Cs(CS_ARCH_ARM, CS_MODE_THUMB | CS_MODE_MCLASS)
         self.cs.detail = cycle_model is not None
         self.model_p = cycle_model
+        self.full_rules = full_rules
         self.max_instructions = max_instructions
         self.icount = self.ccount = 0
         self.prev_ct, self.prev_end = False, None
@@ -180,7 +181,7 @@ class Stm32h553:
                 info = (sum(1 for _ in self.cs.disasm_lite(code, address)), 0, False, lines)
             else:
                 insns = list(self.cs.disasm(code, address))
-                c, ct = block_cost(insns)
+                c, ct = block_cost(insns, self.full_rules)
                 info = (len(insns), c, ct, lines + self._literal_lines(insns))
             self.block_info[(address, size)] = info
         n, c, ct, lines = info
@@ -277,6 +278,9 @@ def main():
     ap.add_argument("--max-instructions", type=int, default=30_000_000_000)
     ap.add_argument("--cycle-model", type=int, metavar="P", choices=(1, 2, 3),
                     help="CYCCNT = estimated CPU cycles, taken-branch refill P")
+    ap.add_argument("--full-rules", action="store_true",
+                    help="cycle model: also apply the two load/store rules of the TRM that "
+                         "the default simplifies (emu/m4_timing.py)")
     ap.add_argument("--profile", default="central", choices=sorted(hp.PROFILES),
                     help="latency profile of AES, HASH and ICACHE (see h5_periph.py)")
     ap.add_argument("--aes-blk", type=float, help="override AES block latency "
@@ -318,7 +322,8 @@ def main():
         prof[k] = int(round(prof[k]))
 
     what = ("executed instructions" if args.cycle_model is None else
-            f"estimated CPU cycles (Cortex-M4 timings as proxy, P={args.cycle_model}; "
+            f"estimated CPU cycles (Cortex-M4 timings as proxy, P={args.cycle_model}"
+            f"{', full rules' if args.full_rules else ''}; "
             f"ICACHE miss {miss} cycles)")
     s2, s3 = prof["sha256"], prof["sha3_256"]
     print(f"[emu] stm32h553 model: Unicorn Cortex-M33 + RCC/PWR/FLASH/ICACHE/GPIO/USART3/"
@@ -330,7 +335,7 @@ def main():
           f"{s3['blk']} fin {s3['fin1']}/{s3['fin2']} key {s3['kin']}/{s3['kout']}",
           file=sys.stderr)
     emu = Stm32h553(args.elf, args.max_instructions, cycle_model=args.cycle_model, prof=prof,
-                    icache_miss=miss)
+                    icache_miss=miss, full_rules=args.full_rules)
     t0 = time.time()
     status = emu.run()
     dt = time.time() - t0

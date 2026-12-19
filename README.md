@@ -219,7 +219,8 @@ models on their own (run by `make results`).
   test vectors pass in the emulators, but the drivers have not run on
   silicon. The firmware's self-tests would catch a mismatch on a board.
 * **Estimated**: time. CPU part: executed instructions converted to cycles
-  with the Cortex-M4 TRM timings (`emu/m4_timing.py`; taken-branch refill
+  with the Cortex-M4 TRM timings (`emu/m4_timing.py`, which lists the simplifications; `--full-rules`
+  applies two of the simplified load/store rules; taken-branch refill
   P = 1..3), for both cores, since Arm publishes no instruction timings for
   the Cortex-M33; on the STM32H553 plus the stalls of the instruction cache
   (8 KiB, two-way, 16-byte lines, instruction fetches and literal loads; miss
@@ -249,21 +250,21 @@ models on their own (run by `make results`).
 
 | mode | 32 | 64 | 256 | 512 | 1024 | 4096 |
 |---|---:|---:|---:|---:|---:|---:|
-| STM32H553 AES-XTS (reference) | 40.0 | 28.2 | 19.3 | 17.8 | 17.1 | 16.5 |
+| STM32H553 AES-XTS (reference) | 40.1 | 28.2 | 19.3 | 17.8 | 17.1 | 16.5 |
 | STM32H553 HCTR2, constant-time POLYVAL | 130.1 | 123.8 | 119.0 | 118.2 | 117.8 | 117.5 |
 | STM32H553 HCTR2, 4-bit POLYVAL tables | 152.3 | 151.7 | 151.2 | 151.1 | 151.1 | 151.1 |
 | STM32H553 HCTR2, 8-bit POLYVAL tables | 91.1 | 80.3 | 72.1 | 70.8 | 70.1 | 69.6 |
-| **STM32H553 Animagus (HMAC-SHA-256)** | 157.8 | 94.8 | 39.7 | 30.5 | 25.9 | 22.4 |
-| STM32H553 Animagus (HMAC-SHA3-256) | 2062 | 1045 | 385.8 | 314.3 | 278.6 | 244.7 |
-| STM32H553 Animagus (HMAC-SHA3-256), B8 (measurement) | 143.2 | 87.9 | 36.7 | 28.4 | 24.2 | 21.0 |
-| STM32H553 Animagus (HMAC-SHA-256), AES-256 | 181.0 | 108.2 | 44.1 | 33.5 | 28.1 | 24.1 |
-| nRF52840 AES-XTS (reference) | 171.8 | 91.3 | 30.9 | 21.3 | 16.6 | 13.0 |
+| **STM32H553 Animagus (HMAC-SHA-256)** | 158.4 | 95.1 | 39.7 | 30.5 | 25.9 | 22.4 |
+| STM32H553 Animagus (HMAC-SHA3-256) | 2062 | 1045 | 385.9 | 314.3 | 278.6 | 244.7 |
+| STM32H553 Animagus (HMAC-SHA3-256), B8 (measurement) | 143.9 | 88.2 | 36.8 | 28.4 | 24.2 | 21.0 |
+| STM32H553 Animagus (HMAC-SHA-256), AES-256 | 181.8 | 108.6 | 44.2 | 33.5 | 28.1 | 24.1 |
+| nRF52840 AES-XTS (reference) | 171.8 | 91.3 | 30.9 | 21.4 | 16.6 | 13.0 |
 | nRF52840 HCTR2, constant-time POLYVAL | 197.2 | 155.3 | 123.9 | 119.2 | 116.8 | 115.1 |
-| nRF52840 HCTR2, 4-bit POLYVAL tables | 220.2 | 184.2 | 157.2 | 153.2 | 151.2 | 149.7 |
-| nRF52840 HCTR2, 8-bit POLYVAL tables | 158.9 | 112.7 | 78.0 | 72.7 | 70.1 | 68.1 |
-| **nRF52840 Animagus (HMAC-SHA-256)** | 200.3 | 143.2 | 47.5 | 30.4 | 21.9 | 15.5 |
+| nRF52840 HCTR2, 4-bit POLYVAL tables | 220.3 | 184.2 | 157.2 | 153.2 | 151.2 | 149.7 |
+| nRF52840 HCTR2, 8-bit POLYVAL tables | 159.0 | 112.7 | 78.0 | 72.7 | 70.1 | 68.1 |
+| **nRF52840 Animagus (HMAC-SHA-256)** | 200.8 | 143.4 | 47.6 | 30.5 | 21.9 | 15.5 |
 | nRF52840 Animagus (HMAC-SHA3-256) | 2011 | 1048 | 382.7 | 309.7 | 273.3 | 239.0 |
-| nRF52840 Animagus (HMAC-SHA3-256), B8 (measurement) | 1995 | 1040 | 380.8 | 308.7 | 272.8 | 238.8 |
+| nRF52840 Animagus (HMAC-SHA3-256), B8 (measurement) | 1995 | 1041 | 380.8 | 308.8 | 272.8 | 238.8 |
 
 On both chips, Animagus with HMAC-SHA-256 is faster than every HCTR2
 variant from 256 bytes on under **all** P × profile combinations (at 4096 B,
@@ -274,7 +275,7 @@ STM32H553: 3.03–3.25× vs 8-bit tables,
 faster at 32 bytes. AES-XTS, a narrow-block reference, is faster than both
 wide-block modes. With HMAC-SHA3-256 in the specified encoding, Animagus is
 slower than HCTR2 on both chips; on the STM32H553 the B8 variant, whose core
-hash runs on the SHA-3 hardware, is 10.5–14.4× faster
+hash runs on the SHA-3 hardware, is 10.5–14.3× faster
 than the specified encoding and the fastest Animagus configuration, while in
 software the two encodings differ by at most 1.4%. All statements
 made in the appendix are checked by `make tables` (`results/summary.txt`,
@@ -285,18 +286,18 @@ AES-128; key setup estimated as above):
 
 | configuration | flash | static | ctx | stack | RAM | key setup (µs) |
 |---|---:|---:|---:|---:|---:|---:|
-| STM32H553 AES-XTS | 1300 | 8 | 132 | 124 | 264 | 2.39 |
+| STM32H553 AES-XTS | 1300 | 8 | 132 | 124 | 264 | 2.40 |
 | STM32H553 HCTR2, constant-time POLYVAL | 5256 | 8 | 300 | 472 | 780 | 13.6 |
 | STM32H553 HCTR2, 4-bit POLYVAL tables | 2812 | 8 | 412 | 292 | 712 | 17.1 |
 | STM32H553 HCTR2, 8-bit POLYVAL tables | 3308 | 8 | 4252 | 292 | 4552 | 56.3 |
-| STM32H553 Animagus (HMAC-SHA-256) | 4500 | 8 | 340 | 476 | 824 | 44.5 |
+| STM32H553 Animagus (HMAC-SHA-256) | 4500 | 8 | 340 | 476 | 824 | 44.6 |
 | STM32H553 Animagus (HMAC-SHA3-256) | 9396 | 8 | 680 | 1476 | 2164 | 192 |
-| STM32H553 Animagus (HMAC-SHA3-256), B8 (measurement) | 4508 | 8 | 680 | 856 | 1544 | 64.8 |
+| STM32H553 Animagus (HMAC-SHA3-256), B8 (measurement) | 4508 | 8 | 680 | 856 | 1544 | 64.9 |
 | nRF52840 AES-XTS | 1948 | 516 | 72 | 448 | 1036 | 3.78 |
 | nRF52840 HCTR2, constant-time POLYVAL | 5308 | 516 | 260 | 472 | 1248 | 49.8 |
 | nRF52840 HCTR2, 4-bit POLYVAL tables | 2864 | 516 | 372 | 320 | 1208 | 64.1 |
 | nRF52840 HCTR2, 8-bit POLYVAL tables | 3360 | 516 | 4212 | 320 | 5048 | 218 |
-| nRF52840 Animagus (HMAC-SHA-256) | 4912 | 516 | 216 | 816 | 1548 | 269 |
+| nRF52840 Animagus (HMAC-SHA-256) | 4912 | 516 | 216 | 816 | 1548 | 270 |
 | nRF52840 Animagus (HMAC-SHA3-256) | 8124 | 516 | 560 | 1812 | 2888 | 3,523 |
 
 `tools/footprint.py --chip <chip>` builds each configuration alone

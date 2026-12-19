@@ -7,19 +7,25 @@ Modelled:
   * data processing, MUL, MLA, MLS (1 cycle per Errata 01),
     UMULL/SMULL/UMLAL/SMLAL, bit-field, IT: 1 cycle
   * LDR/STR (single, any width): 2, or 1 when the previous instruction is a
-    single LDR (address/data phase pipelining of neighbouring loads and
-    stores; the TRM's load/store timing notes allow no pipelining after a
-    store, so a store resets it)
+    single LDR whose destination is not used to compute the address
+    (address/data phase pipelining of neighbouring loads and stores, TRM
+    3.3.3, "LDR [any] are pipelined when possible"; a store may write out
+    the loaded value; nothing is pipelined after a store)
   * LDRD/STRD: 3; LDM/STM/PUSH/POP: 1 + N
   * UDIV/SDIV: 7 (the TRM gives 2 to 12)
   * branches (B, BL, BX, BLX, CBZ, CBNZ): 1, plus P when taken; TBB/TBH: 2 + P;
     any other write to PC (POP {..pc}, LDR pc): + P
+With full=True (--full-rules of the emulators), two more rules of TRM 3.3.3
+apply, which the default simplifies:
+  * a load or store whose address depends on the result of the preceding data
+    processing instruction: + 1
+  * a single store without index register (immediate offset): always 1
 Not modelled: flash wait states and the instruction cache (the nRF52840 PS
 gives 0 wait states from RAM; both chips have an instruction cache for
 flash), bus contention, and pipelining across basic-block boundaries. P is the pipeline
 refill, 1 to 3 cycles according to the TRM.
 """
-from capstone.arm import ARM_OP_REG, ARM_REG_PC
+from capstone.arm import ARM_OP_MEM, ARM_OP_REG, ARM_REG_PC
 
 LOADS = {"ldr", "ldrb", "ldrh", "ldrsb", "ldrsh", "ldrex", "ldrexb", "ldrexh",
          "ldrt", "ldrbt", "ldrht", "ldrsbt", "ldrsht"}
@@ -40,24 +46,31 @@ def _writes_pc(insn):
     return False
 
 
-def block_cost(insns):
+def _address_regs(insn):
+    """Base and index registers of the memory operand."""
+    return {r for op in insn.operands if op.type == ARM_OP_MEM
+            for r in (op.mem.base, op.mem.index) if r}
+
+
+def block_cost(insns, full=False):
     """Returns (static cycles, ends_with_control_transfer) for a basic block,
     excluding the taken-branch penalty, which the caller adds when the next
     executed block is not the fall-through."""
     cycles = 0
-    prev_load = False
+    prev_dst = None  # destination of the previous instruction if a single LDR
+    prev_dp = set()  # registers written by the previous instruction if data processing
     ends_ct = False
     for insn in insns:
         n = insn.insn_name()
         ct = False
         is_load = False
         if n in LOADS:
-            c = 1 if prev_load else 2
+            c = 1 if prev_dst is not None and prev_dst not in _address_regs(insn) else 2
             is_load = True
             if insn.operands and insn.operands[0].type == ARM_OP_REG and insn.operands[0].reg == ARM_REG_PC:
                 ct = True
         elif n in STORES:
-            c = 1 if prev_load else 2
+            c = 1 if prev_dst is not None and prev_dst not in _address_regs(insn) else 2
         elif n in DOUBLES:
             c = 3
         elif n in MULTI:
@@ -80,7 +93,18 @@ def block_cost(insns):
             if n in ("mov", "add") and insn.operands and insn.operands[0].type == ARM_OP_REG \
                     and insn.operands[0].reg == ARM_REG_PC:
                 ct = True
+        if full:
+            mem = n in LOADS or n in STORES or n in DOUBLES or n in MULTI
+            addr = _address_regs(insn)
+            if n in STORES and not any(op.type == ARM_OP_MEM and op.mem.index
+                                       for op in insn.operands):
+                c = 1
+            if n in MULTI and n not in ("push", "pop"):
+                addr = {insn.operands[0].reg}
+            if mem and addr & prev_dp:
+                c += 1
+            prev_dp = set() if mem or n in BRANCHES else set(insn.regs_access()[1])
         cycles += c
-        prev_load = is_load
+        prev_dst = insn.operands[0].reg if is_load else None
         ends_ct = ct
     return cycles, ends_ct

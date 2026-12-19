@@ -135,6 +135,8 @@ class Chip:
         self.instr = load(os.path.join(self.res, "emu_results.csv"))
         self.cyc = {P: load(os.path.join(self.res, f"emu_results_cycles_p{P}.csv"))
                     for P in (1, 2, 3)}
+        self.full = {P: load(os.path.join(self.res, f"emu_results_cycles_p{P}_full.csv"))
+                     for P in (1, 2, 3)}
         self.var = {k: load(os.path.join(self.res, f"emu_results_cycles_p2_{run}.csv"))
                     for k, run in self.d["runs"].items()}
         self.prof = {p: load(os.path.join(self.res, f"emu_results_cycles_p2_{p}.csv"))
@@ -186,6 +188,11 @@ class Chip:
 
     def total(self, m, s, k=0, P=2, prof="central"):
         return self.cpu(m, s, k, P) + self.hw(m, s, k, prof)
+
+    def total_full(self, m, s, k=0, P=2, prof="central"):
+        """As total(), with the two load/store rules that the default timing
+        model simplifies (--full-rules)."""
+        return self.full[P][m][s][k] - self.hw(m, s, k) + self.hw(m, s, k, prof)
 
     def cpb(self, m, s, k=0, P=2, prof="central"):
         return self.total(m, s, k, P, prof) / int(s)
@@ -522,6 +529,18 @@ def main():
         claim(f"{c.chip}: Animagus-SHA3 (specified encoding) slower than every HCTR2 at every "
               f"length (P=2)", all(c.total("anim-sha3" + ("-h5" if c is h5 else "-cc"), s)
                                    > c.total(hm, s) for hm in hs for s in SIZES))
+    for c in chips:
+        claim(f"{c.chip}: full load/store rules: Animagus-SHA256 faster than every HCTR2 "
+              f"variant from 256 B, all variants, encryption and decryption",
+              all(c.total_full(hm, s, k, P, pf) > c.total_full(ANIM[c.chip], s, k, P, pf)
+                  for hm in HCTR2[c.chip] for s in SIZES if int(s) >= 256
+                  for k in (0, 1) for P, pf in c.variants()))
+    ch = [100 * (c.total_full(m, s, k) / c.total(m, s, k) - 1)
+          for c, rows in ((h5, H5 + H5_256), (cc, CC)) for m, _ in rows
+          for s in SIZES for k in (0, 1)]
+    V["full_min"], V["full_max"] = f"{min(ch):+.1f}", f"{max(ch):+.1f}"
+    say(f"  full load/store rules: times of the speed tables change by {V['full_min']}% to "
+        f"{V['full_max']}% (P=2, central)")
     claim("stm32h553: B8 faster than every HCTR2 variant from 256 B, all variants",
           all(min(speedups(h5, hm, "anim-sha3b8-h5", s)) > 1 for hm in HCTR2["stm32h553"]
               for s in SIZES if int(s) >= 256))

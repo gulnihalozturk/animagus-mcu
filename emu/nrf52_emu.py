@@ -111,13 +111,15 @@ def select_chip(name):
 
 class Nrf52:
     def __init__(self, elf_path, max_instructions, ecb_cycles=461, quiet_leds=False,
-                 cycle_model=None, chip="nrf52840", cc_profile=None):
+                 cycle_model=None, chip="nrf52840", cc_profile=None,
+                 full_rules=False):
         self.chip = select_chip(chip)
         self.uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
         self.uc.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_M4)
         self.cs = Cs(CS_ARCH_ARM, CS_MODE_THUMB | CS_MODE_MCLASS)
         self.cs.detail = cycle_model is not None
         self.model_p = cycle_model
+        self.full_rules = full_rules
         self.ccount = 0
         self.prev_ct = False
         self.prev_end = None
@@ -192,7 +194,7 @@ class Nrf52:
                 info = (sum(1 for _ in self.cs.disasm_lite(code, address)), 0, False)
             else:
                 insns = list(self.cs.disasm(code, address))
-                c, ct = block_cost(insns)
+                c, ct = block_cost(insns, self.full_rules)
                 info = (len(insns), c, ct)
             self.block_len[(address, size)] = info
         n, c, ct = info
@@ -352,6 +354,9 @@ def main():
     ap.add_argument("--max-instructions", type=int, default=20_000_000_000)
     ap.add_argument("--cycle-model", type=int, metavar="P", choices=(1, 2, 3),
                     help="CYCCNT = estimated Cortex-M4 cycles, taken-branch refill P")
+    ap.add_argument("--full-rules", action="store_true",
+                    help="cycle model: also apply the two load/store rules of the TRM that "
+                         "the default simplifies (emu/m4_timing.py)")
     ap.add_argument("--ecb-cycles", type=int, default=None,
                     help="cycles added to CYCCNT per ECB block (default: t_ECB of the "
                          "chip, 461 = 7.2 us on the nRF52840, 384 = 6 us on the nRF52832)")
@@ -369,7 +374,8 @@ def main():
     if args.ecb_cycles is None:
         args.ecb_cycles = CHIPS[args.chip]["ecb"]
     what = ("executed instructions" if args.cycle_model is None else
-            f"estimated Cortex-M4 cycles (emu/m4_timing.py, P={args.cycle_model})")
+            f"estimated Cortex-M4 cycles (emu/m4_timing.py, P={args.cycle_model}"
+            f"{', full rules' if args.full_rules else ''})")
     cc = CHIPS[args.chip]["cryptocell"]
     print(f"[emu] {args.chip} model: Unicorn Cortex-M4 + CLOCK/UARTE0/ECB/"
           f"{'CRYPTOCELL/' if cc else ''}GPIO/DWT; "
@@ -378,7 +384,8 @@ def main():
              f"{prof['aes_blk']}/block, SHA-256 {prof['hash_op']} + {prof['hash_blk']}/block "
              f"per transfer" if cc else "") + ")", file=sys.stderr)
     emu = Nrf52(args.elf, args.max_instructions, args.ecb_cycles,
-                cycle_model=args.cycle_model, chip=args.chip, cc_profile=prof)
+                cycle_model=args.cycle_model, chip=args.chip, cc_profile=prof,
+                full_rules=args.full_rules)
     t0 = time.time()
     status = emu.run()
     dt = time.time() - t0

@@ -10,20 +10,20 @@
 Mode & Flash & Static & Context & Stack & RAM & Key setup \\
 \hline\hline
 \multicolumn{7}{l}{\emph{STM32H553: AES and HASH peripherals}} \\
-AES-XTS$^\dagger$                                & 1{,}300 & 8 & 132 & 124 & 264 & 2.39 \\
+AES-XTS$^\dagger$                                & 1{,}300 & 8 & 132 & 124 & 264 & 2.40 \\
 HCTR2, constant-time POLYVAL                     & 5{,}256 & 8 & 300 & 472 & 780 & 13.6 \\
 HCTR2, 4-bit POLYVAL tables                      & 2{,}812 & 8 & 412 & 292 & 712 & 17.1 \\
 HCTR2, 8-bit POLYVAL tables                      & 3{,}308 & 8 & 4{,}252 & 292 & 4{,}552 & 56.3 \\
-Animagus (HMAC-SHA-256)                          & 4{,}500 & 8 & 340 & 476 & 824 & 44.5 \\
+Animagus (HMAC-SHA-256)                          & 4{,}500 & 8 & 340 & 476 & 824 & 44.6 \\
 Animagus (HMAC-SHA3-256)                         & 9{,}396 & 8 & 680 & 1{,}476 & 2{,}164 & 192 \\
-Animagus (HMAC-SHA3-256), B8$^\ast$              & 4{,}508 & 8 & 680 & 856 & 1{,}544 & 64.8 \\
+Animagus (HMAC-SHA3-256), B8$^\ast$              & 4{,}508 & 8 & 680 & 856 & 1{,}544 & 64.9 \\
 \hline
 \multicolumn{7}{l}{\emph{nRF52840: AES and SHA-256 on the CryptoCell-310}} \\
 AES-XTS$^\dagger$                                & 1{,}948 & 516 & 72 & 448 & 1{,}036 & 3.78 \\
 HCTR2, constant-time POLYVAL                     & 5{,}308 & 516 & 260 & 472 & 1{,}248 & 49.8 \\
 HCTR2, 4-bit POLYVAL tables                      & 2{,}864 & 516 & 372 & 320 & 1{,}208 & 64.1 \\
 HCTR2, 8-bit POLYVAL tables                      & 3{,}360 & 516 & 4{,}212 & 320 & 5{,}048 & 218 \\
-Animagus (HMAC-SHA-256)                          & 4{,}912 & 516 & 216 & 816 & 1{,}548 & 269 \\
+Animagus (HMAC-SHA-256)                          & 4{,}912 & 516 & 216 & 816 & 1{,}548 & 270 \\
 Animagus (HMAC-SHA3-256)                         & 8{,}124 & 516 & 560 & 1{,}812 & 2{,}888 & 3{,}523 \\
 \hline
 \multicolumn{7}{l}{\emph{Software only (STM32H553 build)}} \\

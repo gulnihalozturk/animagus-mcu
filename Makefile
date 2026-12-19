@@ -113,6 +113,9 @@ results: $(B)/animagus.elf
 	$(EMU) $< --csv $(RES)/emu_results.csv > $(RES)/emu_output.txt 2>&1
 	for p in 1 2 3; do $(EMU) $< --cycle-model $$p \
 	  --csv $(RES)/emu_results_cycles_p$$p.csv > $(RES)/emu_output_cycles_p$$p.txt 2>&1; done
+	for p in 1 2 3; do $(EMU) $< --cycle-model $$p --full-rules \
+	  --csv $(RES)/emu_results_cycles_p$${p}_full.csv \
+	  > $(RES)/emu_output_cycles_p$${p}_full.txt 2>&1; done
 ifeq ($(CHIP),nrf52840)
 	python3 emu/test_cryptocell.py > $(RES)/emu_model_tests.txt
 	for prof in fast slow; do $(P2) --cc-profile $$prof \

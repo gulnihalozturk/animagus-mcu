@@ -219,7 +219,8 @@ models on their own (run by `make results`).
   test vectors pass in the emulators, but the drivers have not run on
   silicon. The firmware's self-tests would catch a mismatch on a board.
 * **Estimated**: time. CPU part: executed instructions converted to cycles
-  with the Cortex-M4 TRM timings (`emu/m4_timing.py`; taken-branch refill
+  with the Cortex-M4 TRM timings (`emu/m4_timing.py`, which lists the simplifications; `--full-rules`
+  applies two of the simplified load/store rules; taken-branch refill
   P = 1..3), for both cores, since Arm publishes no instruction timings for
   the Cortex-M33; on the STM32H553 plus the stalls of the instruction cache
   (8 KiB, two-way, 16-byte lines, instruction fetches and literal loads; miss
